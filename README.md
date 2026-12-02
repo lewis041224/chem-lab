@@ -67,6 +67,38 @@ node preview-src/build.mjs /path/to/other-baseline.html
 node -e "const c=require('crypto'),f=require('fs');console.log(c.createHash('sha256').update(f.readFileSync('chem-lab.html')).digest('hex'))"
 ```
 
+## 接上大模型（让 AI 参与推演）
+
+页面本身是纯静态的，`/infer` 这个后端由 `preview-src/serve-llm.mjs` 提供，只用 Node 内置模块，无第三方依赖。
+
+```bash
+# 本机：页面与端点在同一个端口，没有跨域
+LLM_API_KEY=sk-你的key \
+LLM_UPSTREAM=https://api.deepseek.com \
+LLM_MODEL=deepseek-chat \
+node preview-src/serve-llm.mjs --static
+```
+
+打开 `http://127.0.0.1:8799`，在页面里 **更多 → 大模型设置** 启用「在线推演」，代理地址填 `http://127.0.0.1:8799`。
+
+- 不给 `LLM_UPSTREAM` 时是纯本地知识端点：只答已收录的组合，其余回「没有可靠依据，不做猜测」。这不是故障。
+- key 只从环境变量读（`LLM_API_KEY` / `OPENAI_API_KEY` / `DEEPSEEK_API_KEY` 任一），**不要写进命令行参数**——命令会留在 shell 历史与进程列表里。
+- 上游是任何 OpenAI 兼容接口（DeepSeek / 通义 / Kimi / OpenAI），末尾的 `/chat/completions` 会自动补。
+
+## 部署到公网
+
+本地 `127.0.0.1` 只能在本机打开；要让别人（或别的 AI 平台）直接访问，需要一个常驻的 Node 服务。仓库带 `render.yaml`，一键部署：
+
+```
+https://render.com/deploy?repo=https://github.com/lewis041224/chem-lab
+```
+
+授权 GitHub 后填入自己的 `LLM_API_KEY`，得到 `https://<名字>.onrender.com`，页面和 `/infer` 同域，代理地址填这个域名即可。
+
+服务读取 `PORT` 与 `HOST` 两个环境变量（本地默认 `127.0.0.1:8799`，云上由平台注入）。`npm start` 已是 `--static --host=0.0.0.0`。
+
+免费实例闲置会休眠，首次访问需等 30–60 秒；实验库存成容器内的 `.data/experiments.json`，重新部署会清空——要长期保存请换成数据库。
+
 ## 说明
 
 - 页面状态（摆放位置、存档）保存在浏览器本地存储，不上传任何服务器。

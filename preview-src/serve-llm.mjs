@@ -12,10 +12,81 @@
 //   --artwork 目录下放 <key>.png（key 为物质 id 排序后用 + 连接），存在就随响应带图（base64 内嵌）。
 import { createServer } from "node:http";
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, normalize, extname, sep, isAbsolute } from "node:path";
 
-const PORT = Number((process.argv.find(a => a.startsWith("--port=")) || "").split("=")[1] || 8799);
+/* 端口与监听地址都可以由环境变量给：云平台（Render / Railway / Fly）靠注入 PORT
+   来分配端口，本地不设这两个变量时行为与以前完全一致（127.0.0.1:8799）。 */
+const PORT = Number((process.argv.find(a => a.startsWith("--port=")) || "").split("=")[1]
+  || process.env.PORT || 8799);
+/* 只监听回环是本地默认值，也是安全默认值：不显式要求对外时，别人连不上。
+   上云必须 --host=0.0.0.0 或 HOST=0.0.0.0，否则平台的路由打不进容器。 */
+const HOST = ((process.argv.find(a => a.startsWith("--host=")) || "").split("=")[1]
+  || process.env.HOST || "127.0.0.1").trim();
 const ART = join(process.cwd(), (process.argv.find(a => a.startsWith("--artwork=")) || "").split("=")[1] || "visual-artwork");
+
+/* --static 顺带把页面发在同一個端口上：页面里「代理地址」填 http://127.0.0.1:8799 就是同源，
+   不必另起静态服务器，也没有跨域。不加这个开关时行为与以前一致（只做端点）。
+   用法：node preview-src/serve-llm.mjs --static        （当前目录）
+        node preview-src/serve-llm.mjs --static=.        （等价） */
+const STATIC_DIR = (() => {
+  const flag = process.argv.find(a => a === "--static" || a.startsWith("--static="));
+  if (!flag) return "";
+  const dir = flag.includes("=") ? flag.split("=")[1] : process.cwd();
+  /* 传进来的可能是绝对路径（-static=D:/x），不能再和 cwd 拼一次，
+     否则会变成 D:/x/D:/x 这种不存在的路径 */
+  return isAbsolute(dir || ".") ? normalize(dir) : normalize(join(process.cwd(), dir || "."));
+})();
+
+/* ---- 上游真实模型（可选）----
+   不加 --upstream 时是纯本地知识端点；加了就把请求转给任何 OpenAI 兼容接口
+   （DeepSeek / 通义 / Kimi / OpenAI 都是这个形状）。key 只从环境变量读，
+   不写进命令行：命令行会留在 shell 历史里，也会出现在进程列表中。 */
+const UPSTREAM = ((process.argv.find(a => a.startsWith("--upstream=")) || "").split("=")[1] || process.env.LLM_UPSTREAM || "").trim();
+const MODEL = ((process.argv.find(a => a.startsWith("--model=")) || "").split("=")[1] || process.env.LLM_MODEL || "").trim();
+const KEY = (process.env.LLM_API_KEY || process.env.OPENAI_API_KEY || process.env.DEEPSEEK_API_KEY || "").trim();
+/* 只想填 base 的人不用记 /chat/completions 这一截 */
+const UPSTREAM_URL = (() => {
+  if (!UPSTREAM) return "";
+  const u = UPSTREAM.replace(/\/+$/, "");
+  return /\/chat\/completions$/.test(u) ? u : u + "/chat/completions";
+})();
+
+/* 安全等级只用到两值。contracts.js 是浏览器侧的 IIFE，没有 ESM 导出，
+   Node 脚本 import 不到它的 LEVEL，所以在这里收一处常量，
+   避免 "blocked" 这个字符串散在判断里。 */
+const SAFETY = { safe: "safe", blocked: "blocked" };
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".md": "text/plain; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml"
+};
+
+/* 只发静态文件，不做目录列表。路径解析后必须仍在 STATIC_DIR 内，
+   否则 /../../ 这类请求能读到仓库外的文件。 */
+function serveStatic(res, pathname) {
+  const rel = decodeURIComponent(pathname === "/" ? "/chem-lab.html" : pathname);
+  const target = normalize(join(STATIC_DIR, rel));
+  if (target !== STATIC_DIR && !target.startsWith(STATIC_DIR + sep)) {
+    res.writeHead(403, { "content-type": "text/plain; charset=utf-8" }).end("forbidden");
+    return true;
+  }
+  if (!existsSync(target)) return false;
+  const body = readFileSync(target);
+  res.writeHead(200, {
+    "content-type": MIME[extname(target).toLowerCase()] || "application/octet-stream",
+    "cache-control": "no-cache"
+  }).end(body);
+  return true;
+}
 
 /* ---- 我写的现象知识（保守版：只放我有把握的、初高中教材成立的组合） ----
    每条都是"现象 + 依据 + 置信度 + 可选的画面参数"，不写配比、不写操作步骤。 */
@@ -125,7 +196,9 @@ function answer(payload) {
       safety: { level: "safe" },
       state_change: "这个组合我没有可靠依据，不做猜测。可以换一种更常见的方式，或先查教材里同类反应。",
       basis: "端点没有收录该组合，按不编造处理。",
-      confidence: 0.15
+      confidence: 0.15,
+      model: "local-knowledge-v1",
+      need_check: true
     };
   }
   const visual = { ...hit.visual };
@@ -142,6 +215,94 @@ function answer(payload) {
     model: "local-knowledge-v1",
     need_check: true
   };
+}
+
+/* ---- 转给真实模型：约束成页面认识的形状，不合格就退回本地知识 ----
+   页面侧 validateLLMOutput 只认封闭词表里的 tags，模型自由发挥的标签会被整条打回，
+   所以这里先过滤一遍：标签不在词表内就丢掉，丢掉后为空按 unknown 处理。 */
+function buildPrompt(payload) {
+  const subs = (payload.substances || []).map(s => (s.name || s.id) + (s.formula ? "(" + s.formula + ")" : ""));
+  const insts = (payload.instruments || []).map(i => i.name || i.id);
+  const vocab = (Array.isArray(payload.phenomena) ? payload.phenomena : []).filter(Boolean);
+  return [
+    "判断下面这次中学化学操作会出现什么现象。只依据教材常识；没有把握就返回 unknown，不要编造。",
+    "物质：" + (subs.join(" + ") || "（空）"),
+    "仪器：" + (insts.join("、") || "无"),
+    "操作：" + (payload.action || "mix"),
+    payload.question ? "用户提问：" + payload.question : "",
+    payload.context ? "台面上下文：" + payload.context : "",
+    "现象标签只能从这些里选（不要自造）：" + (vocab.length ? vocab.join(", ") : "unknown"),
+    '只输出一个 JSON 对象，不要代码块、不要解释：',
+    '{"tags":["…"],"state_change":"一两句可观察到的现象","basis":"一句化学依据，含方程式","confidence":0.0,"safety":{"level":"safe"}}'
+  ].filter(Boolean).join("\n");
+}
+
+function pickJson(text) {
+  const s = String(text || "").replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+  const a = s.indexOf("{");
+  const b = s.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(s.slice(a, b + 1)); } catch {
+    /* 模型偶尔在 JSON 里留尾逗号或注释，解析不了就当这次没有结果，走兜底 */
+    return null;
+  }
+}
+
+function sanitize(raw, payload) {
+  if (!raw || typeof raw !== "object") return null;
+  const vocab = new Set((Array.isArray(payload.phenomena) ? payload.phenomena : []).filter(Boolean));
+  const tags = (Array.isArray(raw.tags) ? raw.tags : [])
+    .map(t => String(t).trim())
+    .filter(t => t && (!vocab.size || vocab.has(t)));
+  const change = String(raw.state_change || raw.stateChange || "").trim();
+  const basis = String(raw.basis || "").trim();
+  if (!change || !basis) return null;
+  const conf = Number(raw.confidence);
+  return {
+    tags: tags.length ? tags : ["unknown"],
+    substance_ids: (payload.substances || []).map(s => s.id),
+    safety: { level: raw.safety && raw.safety.level === SAFETY.blocked ? SAFETY.blocked : SAFETY.safe },
+    state_change: change,
+    basis,
+    confidence: Number.isFinite(conf) ? clamp01(conf) : 0.6,
+    model: MODEL || "upstream",
+    need_check: true
+  };
+}
+
+async function askUpstream(payload) {
+  const res = await fetch(UPSTREAM_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + KEY },
+    body: JSON.stringify({
+      model: MODEL || "deepseek-chat",
+      temperature: 0.2,
+      messages: [
+        { role: "system", content: "你是严谨的中学化学教研员，宁可说 unknown 也不编造。" },
+        { role: "user", content: buildPrompt(payload) }
+      ]
+    }),
+    signal: AbortSignal.timeout(25000)
+  });
+  if (!res.ok) throw new Error("上游 HTTP " + res.status + " " + (await res.text()).slice(0, 120));
+  const data = await res.json();
+  return sanitize(pickJson(data?.choices?.[0]?.message?.content), payload);
+}
+
+async function handleInfer(payload) {
+  if (UPSTREAM_URL && KEY) {
+    try {
+      const out = await askUpstream(payload);
+      if (out) return out;
+      console.warn("上游回复没通过结构校验，退回本地知识");
+    } catch (error) {
+      /* 网络抖动、超时、额度用尽都走这里：页面不该因为上游挂了就白屏 */
+      console.warn("上游调用失败，退回本地知识：" + error.message);
+    }
+  } else if (UPSTREAM_URL && !KEY) {
+    console.warn("配置了 --upstream 但没找到 key（LLM_API_KEY / OPENAI_API_KEY / DEEPSEEK_API_KEY），按本地知识应答");
+  }
+  return answer(payload);
 }
 
 /* 键必须已经是排序后的形态：手写 "na2co3+hcl" 这种顺序永远命中不了（同名的坑踩过一次）。
@@ -292,24 +453,51 @@ const server = createServer((req, res) => {
   const url = new URL(req.url, "http://127.0.0.1");
   if (url.pathname.startsWith("/api/experiments")) return handleExperiments(req, res, url);
   /* 页面「测试连接」探的是 /api/health，给它一个明确的活着信号，别让它以为代理挂了 */
-  if (req.url.includes("/health")) { res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true, mode: "local-knowledge" })); return; }
+  if (req.url.includes("/health")) {
+    const mode = UPSTREAM_URL ? (KEY ? "upstream:" + (MODEL || "default") : "upstream-no-key") : "local-knowledge";
+    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true, mode }));
+    return;
+  }
+  /* 静态优先于 404，但排在 /api 之后：接口路径不能被同名文件顶掉 */
+  if (STATIC_DIR && (req.method === "GET" || req.method === "HEAD") && serveStatic(res, url.pathname)) return;
   if (!req.url.startsWith("/infer") && !req.url.includes("/infer")) { res.writeHead(404).end("not found"); return; }
   let body = "";
   req.on("data", chunk => { body += chunk; });
-  req.on("end", () => {
+  req.on("end", async () => {
     let payload = {};
     try { payload = JSON.parse(body || "{}"); } catch {
       /* 页面只会发 JSON；解析失败按空请求返回 unknown，不抛 500 让页面看到空白 */
       res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ error: "bad json" }));
       return;
     }
-    const result = answer(payload);
+    let result;
+    try {
+      result = await handleInfer(payload);
+    } catch (error) {
+      /* handleInfer 自己已兜底，这里是最后一道：宁可回 unknown，也不要让页面等超时 */
+      console.warn("推演异常：" + error.message);
+      result = answer(payload);
+    }
     console.log("→ " + (payload.substances || []).map(s => s.name || s.id).join(" + ") +
-      " ⇒ " + result.tags.join(",") + (result.visual?.image ? " +图" : ""));
+      " ⇒ " + result.tags.join(",") + " [" + (result.model || "local-knowledge-v1") + "]" +
+      (result.visual?.image ? " +图" : ""));
     res.writeHead(200, { "content-type": "application/json; charset=utf-8" }).end(JSON.stringify(result));
   });
 });
 
-server.listen(PORT, "127.0.0.1", () => {
-  console.log("LLM 端点 http://127.0.0.1:" + PORT + "/infer  知识条目 " + Object.keys(KNOWLEDGE).length + " 条，配图目录 " + ART);
+/* 云上 0.0.0.0 不是能填进浏览器的地址，日志得说人话：让用户填平台给的域名 */
+const shown = (HOST === "0.0.0.0" || HOST === "::") ? "" : "http://" + HOST + ":" + PORT;
+server.listen(PORT, HOST, () => {
+  console.log("监听 " + HOST + ":" + PORT + "   知识条目 " + Object.keys(KNOWLEDGE).length + " 条，配图目录 " + ART);
+  if (shown) console.log("LLM 端点 " + shown + "/infer");
+  else console.log("LLM 端点 https://<平台分配的域名>/infer   （对外监听，端口 " + PORT + "）");
+  console.log(UPSTREAM_URL
+    ? (KEY ? "模式：上游模型 " + (MODEL || "default") + " → " + UPSTREAM_URL : "模式：配置了上游但缺 key，实际走本地知识")
+    : "模式：本地知识（未接模型，加 --upstream= 可接）");
+  if (STATIC_DIR) {
+    const page = join(STATIC_DIR, "chem-lab.html");
+    console.log(existsSync(page)
+      ? "页面同端口：" + (shown ? shown + "/   （代理地址填 " + shown + "）" : "https://<平台分配的域名>/   （代理地址填同一域名）")
+      : "页面同端口已开，但 " + page + " 不存在，先跑 node preview-src/build.mjs");
+  }
 });
