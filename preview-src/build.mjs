@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { withoutDefaultVessel } from "./free-bench.mjs";
 import { applyViewCoords } from "./view-coords.mjs";
@@ -7,8 +7,11 @@ import { loadPhenomenaDatabase, unpackRuleDatabase, worldDatabaseScript, scriptJ
 
 const NL="\r\n";   /* 底版是 CRLF，插样式时按它断行 */
 
-/* 位置参数只认非 -- 开头的：--target=mobile 这类开关不能被当成底版路径读 */
-const [baseline = "D:/PROGRAM/workbuddy/html/chem-lab-standalone.html"] = process.argv.slice(2).filter(arg => !arg.startsWith("--"));
+/* 底版默认先在仓库里找：baseline/ 与本文件所在 src/ 同级，clone 下来就能直接构建。
+   开发机上仓库里没有 baseline，才回退到那份开发用绝对路径。
+   位置参数仍然优先，传什么用什么。 */
+const repoBaseline = new URL("../baseline/chem-lab-standalone.html", import.meta.url);
+const [baseline = existsSync(repoBaseline) ? repoBaseline : "D:/PROGRAM/workbuddy/html/chem-lab-standalone.html"] = process.argv.slice(2).filter(arg => !arg.startsWith("--"));
 const input = readFileSync(baseline, "utf8");
 const read = file => readFileSync(new URL(file, import.meta.url), "utf8").replace(/^\uFEFF/, "");
 const output = (file, html) => writeFileSync(new URL("../" + file, import.meta.url), html, "utf8");

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300">
+  <style>
+    .glass { fill: #f6fafc; stroke: #9fb6c2; stroke-width: 3; }
+    .cap   { font: 15px "Noto Sans SC", "Microsoft YaHei", sans-serif; fill: #334155; }
+    .sub   { font: 13px "Noto Sans SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+    .arrow { stroke: #94a3b8; stroke-width: 2.5; fill: none; }
+  </style>
+  <rect width="480" height="300" fill="#fbfbf8"/>
+
+  <!-- 反应前：红棕色粉末沉在底部，上层无色 -->
+  <g transform="translate(58,36)">
+    <path class="glass" d="M8,0 h66 v168 a33,33 0 0 1 -66,0 z"/>
+    <path d="M8,104 h66 v64 a33,33 0 0 1 -66,0 z" fill="#eef4f7" opacity=".85"/>
+    <g fill="#8a4b2a">
+      <ellipse cx="30" cy="176" rx="8" ry="4"/>
+      <ellipse cx="48" cy="179" rx="7" ry="3.4"/>
+      <ellipse cx="60" cy="174" rx="5" ry="2.6"/>
+      <ellipse cx="40" cy="170" rx="4" ry="2.2"/>
+    </g>
+    <text class="cap" x="41" y="224" text-anchor="middle">反应前</text>
+    <text class="sub" x="41" y="246" text-anchor="middle">红棕色粉末沉底</text>
+    <text class="sub" x="41" y="264" text-anchor="middle">上层液体无色</text>
+  </g>
+
+  <g transform="translate(196,120)">
+    <path class="arrow" d="M0,0 h76"/>
+    <path class="arrow" d="M68,-6 l10,6 -10,6"/>
+    <text class="sub" x="38" y="-14" text-anchor="middle">振荡静置</text>
+  </g>
+
+  <!-- 反应后：固体消失，溶液整体变棕黄 -->
+  <g transform="translate(316,36)">
+    <path class="glass" d="M8,0 h66 v168 a33,33 0 0 1 -66,0 z"/>
+    <path d="M8,104 h66 v64 a33,33 0 0 1 -66,0 z" fill="#b8763a" opacity=".92"/>
+    <text class="cap" x="41" y="224" text-anchor="middle">反应后</text>
+    <text class="sub" x="41" y="246" text-anchor="middle">固体消失</text>
+    <text class="sub" x="41" y="264" text-anchor="middle">溶液棕黄</text>
+  </g>
+</svg>

@@ -2,3 +2,7 @@
 *.png binary
 *.jpg binary
 *.webp binary
+# 底版与成品必须按字节存：build.mjs 按底版的行尾决定插入断行，
+# 若 git 在入库时把 CRLF 转成 LF，clone 下来构建出的产物大小与哈希都会变。
+baseline/*.html -text
+chem-lab.html -text
