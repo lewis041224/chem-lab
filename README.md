@@ -4,10 +4,15 @@
 
 ## 直接使用
 
-`chem-lab.html` 就是完整应用（约 3 MB，图片与脚本都已内联）。
+**手机或电脑直接用浏览器打开：<https://lewis041224.github.io/chem-lab/>**
+
+这是 GitHub Pages 托管的在线版本，不需要下载、不用登录、不分安卓还是 iPhone。
+
+也可以下载单文件离线使用：`chem-lab.html` 就是完整应用（约 3 MB，图片与脚本都已内联）。
 
 - 电脑：双击用浏览器打开。
 - 手机：下载后**用浏览器打开**。注意不要用微信内置阅读器打开——它不执行页面脚本，只会显示一片空白。若系统提示无权访问，把文件先移到「下载」目录再打开。
+- 下载直链：<https://raw.githubusercontent.com/lewis041224/chem-lab/main/chem-lab.html>
 
 ## 目录结构
 
