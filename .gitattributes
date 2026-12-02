@@ -6,3 +6,7 @@
 # 若 git 在入库时把 CRLF 转成 LF，clone 下来构建出的产物大小与哈希都会变。
 baseline/*.html -text
 chem-lab.html -text
+# 源码与规则库也按字节存：build.mjs 用 \r\n 拼补丁，若入库转成 LF，
+# clone 后构建出的产物会少三千多字节，与仓库成品对不上。
+preview-src/** -text
+phenomena-db/** -text

@@ -5,7 +5,9 @@ import { applyViewCoords } from "./view-coords.mjs";
 import { applyCanvasSheet } from "./canvas-sheet.mjs";
 import { loadPhenomenaDatabase, unpackRuleDatabase, worldDatabaseScript, scriptJSON } from "../phenomena-db/pack.mjs";
 
-const NL="\r\n";   /* 底版是 CRLF，插样式时按它断行 */
+/* 底版是 CRLF，插补丁时按它断行。源码与底版都按字节入库（.gitattributes 里 -text），
+   所以 clone 下来的行尾与开发机一致，构建产物才可能逐字节相同。 */
+const NL="\r\n";
 
 /* 底版默认先在仓库里找：baseline/ 与本文件所在 src/ 同级，clone 下来就能直接构建。
    开发机上仓库里没有 baseline，才回退到那份开发用绝对路径。
