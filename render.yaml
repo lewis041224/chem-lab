@@ -1,13 +1,14 @@
 # 一键部署（Render Blueprint）：https://render.com/deploy?repo=https://github.com/lewis041224/chem-lab
 # 只写必要项。密钥一律 sync:false —— 由平台在网页上问，不落进仓库。
+# 不写 buildCommand：服务只用 Node 内置模块，没有依赖要装，也不需要构建，
+# 产物 chem-lab.html 已在仓库里。少一层 npm，就少一处可能静默失败的地方。
 services:
   - type: web
     name: chem-lab
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm install --omit=dev
-    startCommand: npm start
+    startCommand: node preview-src/serve-llm.mjs --static --host=0.0.0.0
     healthCheckPath: /
     envVars:
       - key: LLM_UPSTREAM

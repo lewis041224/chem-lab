@@ -95,7 +95,7 @@ https://render.com/deploy?repo=https://github.com/lewis041224/chem-lab
 
 授权 GitHub 后填入自己的 `LLM_API_KEY`，得到 `https://<名字>.onrender.com`，页面和 `/infer` 同域，代理地址填这个域名即可。
 
-服务读取 `PORT` 与 `HOST` 两个环境变量（本地默认 `127.0.0.1:8799`，云上由平台注入）。`npm start` 已是 `--static --host=0.0.0.0`。
+服务读取 `PORT` 与 `HOST` 两个环境变量（本地默认 `127.0.0.1:8799`，云上由平台注入）。启动命令就一句 `node preview-src/serve-llm.mjs --static --host=0.0.0.0`，没有依赖要装。
 
 免费实例闲置会休眠，首次访问需等 30–60 秒；实验库存成容器内的 `.data/experiments.json`，重新部署会清空——要长期保存请换成数据库。
 
