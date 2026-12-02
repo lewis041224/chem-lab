@@ -47,6 +47,12 @@ docs/                         设计与实现文档
 
 ## 自行构建
 
+**改源码不需要在本地构建。** 仓库配了 `.github/workflows/build.yml`：只要 `preview-src/`、
+`phenomena-db/`、`baseline/` 里有变动，Actions 会在云端跑 `build.mjs`，把新的
+`chem-lab.html` 提交回去，Pages 随即更新。整个流程在网页上完成，不用装 Node。
+
+想在本地构建（或改 CI 配置）时，见下。
+
 需要 Node.js 22 以上，无第三方依赖。
 
 ```bash
