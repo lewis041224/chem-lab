@@ -1,0 +1,403 @@
+.world-title { margin: 0 0 9px; padding: 10px 12px; background: #f3f7fc; border: 1px solid #d3e0ed; border-radius: 8px; scroll-margin-top: 93px; }
+.world-title h3 { margin: 0; color: #18334e; font-size: 16px; }
+.world-title p { margin: 4px 0; color: var(--ink-2); }
+.world-title summary, #worldOperationPanel summary { cursor: pointer; color: #175483; }
+.world-row { display: flex; justify-content: space-between; align-items: center; gap: 7px; flex-wrap: wrap; }
+#worldOperationPanel { margin: 9px 0; }
+.world-tabs, .world-clock, .world-actions, .world-history { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+.world-tabs button, .world-clock button, .world-actions button, .world-shelf-item {
+  background: #f6fafd; border: 1px solid #b3c7d8; border-radius: 6px; padding: 6px 9px; min-height: 38px; text-align: left;
+}
+.world-tabs [aria-pressed=true], .world-clock [aria-pressed=true], .world-shelf-item[aria-pressed=true] {
+  background: #175483; color: #fff; border-color: #175483;
+}
+#worldShelf { display: grid; gap: 5px; margin: 6px 0; }
+.world-shelf-item { width: 100%; }
+.world-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 8px 0; }
+.world-form :is(input,select) { width: 100%; min-height: 38px; border: 1px solid #9cb5ca; border-radius: 6px; padding: 5px 8px; background: white; }
+.world-form label { flex: 1 1 105px; min-width: 0; }
+#worldDose button { width: 100%; }
+#worldTime, #worldTools, #worldStatus { margin: 4px 0; color: var(--ink-2); }
+/* 慢放的分帧进度条：一格一帧，走到哪格亮到哪格；点哪格就回到哪一帧。
+   格子是按钮（键盘也能用），但只做「回到某帧」，不新增第二套控件。 */
+.demo-frames { display: flex; gap: 6px; margin: 8px 0 4px; }
+.demo-frames[hidden] { display: none; }
+.demo-frames button { flex: 1 1 0; height: 16px; padding: 5px 0; border: 0; border-radius: 3px; background: #d3e0ed; background-clip: content-box; cursor: pointer; transition: background-color .18s linear; }
+.demo-frames button.on { background: #175483; background-clip: content-box; }
+.demo-frames button.current { background: #b07d1a; background-clip: content-box; }
+.demo-frames button:focus-visible { outline: 2px solid #175483; outline-offset: 2px; }
+#worldBack:disabled { opacity: .45; cursor: default; }
+/* 台面不再有「时间推进」：模拟时间只在内部走，现象靠操作后自动结算。
+   .world-clock 只剩慢放里的播放器身份（上一帧 / 下一帧 / 暂停），
+   非慢放时整条不出现——没有时钟可拨，也就没有「点了没反应」的困惑。 */
+html:not([data-demo-active]) .world-clock { display: none; }
+/* 时钟读数保留给读屏与存档校验，视觉上不再占一行。 */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) { .demo-frames button { transition: none; } }
+.world-history button:disabled { opacity: .5; cursor: default; }
+.world-notes { border-top:1px solid var(--rule-2); margin-top:8px; padding-top:3px; }
+.world-notes li { padding-bottom: 5px; overflow-wrap: anywhere; }
+.world-notes ol { padding-left: 20px; margin: 8px 0; }
+.world-notes textarea { display: block; }
+#worldContents, #worldArchivedText { white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 880px) { .world-title { scroll-margin-top: 105px; } }
+@media (max-width: 620px) {
+  #worldShelf { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+#worldShelfPanel, #worldOperationPanel { padding:7px 9px; margin:8px 0; border:1px solid #cfdfec; border-radius:7px; background:#f6faff; }
+#worldShelfPanel > summary, #worldOperationPanel > summary { cursor:pointer; color:#175483; min-height:26px; font-weight:650; }
+.case-reading { display:block; padding:0 2px; max-width:22ch; color:#254e69; font-size:10.5px; text-align:center; line-height:1.2; overflow-wrap:anywhere; }
+.case-particle { position:absolute; z-index:4; pointer-events:none; left:15%; right:15%; bottom:6px; border-radius:8px; }
+.case-particle.cloudy { height:var(--case-water,25%); background:radial-gradient(ellipse at 50% 92%,#f7f7ec 3%,#e5e9deb8 50%,#e3e8ed86 100%); }
+.case-particle.blue { height:7px; background:#2263b9; }
+.case-particle.rust { height:6px; background:#a74820; }
+.case-particle.copper { height:6px; background:#a76248; }
+.case-particle.bubbles { bottom:13px; color:#206995; font-size:17px; }
+.case-particle.flame { color:#b75018; font-size:20px; }
+
+.case-wet > .liquid {
+  display:block;
+  height:var(--case-water) !important;
+  background:var(--case-tint) !important;
+}
+.case-no-crystals > .solid { visibility:hidden; }
+.case-particle.bubbles { height:var(--case-water,32%); bottom:5px; overflow:hidden; }
+.case-particle.bubbles i {
+  position:absolute; bottom:2px; left:25%; width:5px; height:5px;
+  border:1px solid #528594; background:#f0fbffb3; border-radius:50%;
+  animation:case-rise 1.35s linear infinite;
+}
+.case-particle.bubbles i:nth-child(2) { left:58%; animation-delay:-.45s; }
+.case-particle.bubbles i:nth-child(3) { left:71%; animation-delay:-.9s; }
+.bench-procedure {
+  border-inline-start: 3px solid #347056;
+  padding: 4px 0 4px 10px;
+  margin-block: 9px;
+}
+#worldSteps, .activity-modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+}
+#worldSteps button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #344b40;
+  text-align: start;
+  border-radius: 4px;
+  padding: 5px 7px;
+}
+#worldSteps button[aria-current="step"] {
+  background: #dcece3;
+  border-color: #8cae9c;
+  color: #173d2a;
+  font-weight: 700;
+}
+#worldStepHint { max-width: 62ch; line-height: 1.45; }
+[data-guide-target="receiver"] { outline: 2px dashed #2e7554; outline-offset: 4px; }
+.bench-help, .bench-comparison { border-block-start: 1px solid var(--rule); padding: 8px 0; }
+.bench-help { margin: 0 12px; }
+.bench-help summary, .bench-comparison summary { color: #264f3c; font-weight: 680; cursor: pointer; }
+#worldHelpForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+#worldHelpForm label { display: grid; flex: 1 1 180px; }
+#worldHelpForm input, .bench-round select { width: 100%; min-width: 0; }
+#worldHelpReply { border-inline-start: 2px solid #76a58d; padding-inline-start: 7px; }
+.bench-round-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.bench-round { background: #fff; border-block-start: 2px solid #7c9d8e; padding: 6px; overflow-wrap: anywhere; }
+.bench-round h4 { margin: 8px 0 2px; }
+.bench-round ul { margin: 0; padding-inline-start: 1.1em; }
+.bench-round-clock { color: #405749; }
+.bench-round-note { display: grid; gap: 3px; margin-block: 6px 10px; }
+.bench-round-note[hidden] { display: none; }
+.bench-round-note textarea { width: 100%; resize: vertical; }
+.example-mode { color: #496153; font-size: .84rem; }
+.activity-modes { justify-content: end; }
+.world-bench-step, .world-bench-evidence, .world-bench-feedback {
+  margin: 0;
+  padding: 7px 10px;
+  border-block-start: 1px solid #b6c9bc;
+  color: #193f30;
+  background: #f1f7f1;
+}
+.world-bench-step { scroll-margin-top: var(--top-gap); }
+.world-bench-step p { margin: 3px 0 0; font-size: .86rem; }
+.world-bench-feedback, .world-stale { color: #743c19; background: #fff4dc; }
+.world-stale { padding: 6px 8px; margin: 7px 10px; }
+.world-bench-evidence span { display:inline-block; padding: 1px 8px 1px 0; font-size: .82rem; }
+.world-bench-evidence strong { display:block; font-size: .82rem; }
+.world-apparatus { position:absolute; inset:0; z-index:5; width:100%; height:100%; pointer-events:none; }
+#scene[data-process-active] .holder[data-rig-vessel] {
+  --rig-height: 90px;
+  --rig-width: 68px;
+  transform: translate(-50%,calc(-1 * var(--rig-height)));
+}
+#scene[data-process-active] .holder[data-rig-vessel="tube"] { --rig-height:102px; --rig-width:29px; }
+#scene[data-process-active] .holder[data-rig-vessel="jar"] { --rig-height:90px; --rig-width:57px; }
+#scene[data-process-active] .holder[data-rig-vessel="dish"] { --rig-height:39px; --rig-width:77px; }
+#scene[data-process-active] .holder[data-rig-vessel] .hbox {
+  width: var(--rig-width);
+  height: var(--rig-height);
+  margin-inline: auto;
+}
+#scene[data-process-active] .holder[data-rig-vessel] .case-reading { margin-inline:auto; }
+.electrode-bubbles { position:absolute; width:42%; height:100%; bottom:0; }
+.electrode-bubbles.hydrogen { left:0; }
+.electrode-bubbles.oxygen { right:0; }
+.electrode-bubbles i:nth-child(4) { left:37%; animation-delay:-1.2s; }
+/* 慢放只藏一样：保存本次实验。
+
+   慢放画的是临时布景，真实台面并没有变；这时存下来，会把「演示里的结论」
+   和「台面上的实际配置」配成一对。除此之外一律照常——包括台面操作步骤带，
+   它以前被藏是因为「和演示条重复」，而演示条已经并进台面，这条理由不存在了。 */
+[data-demo-active] #btnSaveExperiment { display:none !important; }
+/* 慢放开关和「执行实验」「清空台面」挤在同一行，宽度不够时会被压成
+   「停止慢」「放」两行——一个折行的按钮比少一个字更碍眼。 */
+#btnDemo { white-space: nowrap; }
+#worldCompare { scroll-margin-top: var(--top-gap); }
+#savedRoundList > button { margin: 3px; }
+.bench-saved-round { padding-block: 8px; }
+@media (max-width: 540px) {
+  .activity-modes { grid-column: 2 / -1; justify-content: start; }
+  #worldSteps button { max-width: 45vw; }
+  .bench-round { font-size: .79rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-guide-target] { scroll-behavior: auto; }
+}
+.case-particle.steam {
+  bottom:84%; width:12px; height:17px; left:39%;
+  border-inline:2px solid #e7f0ec; border-radius:50%;
+  animation:case-rise 1.7s ease-out infinite;
+}
+.case-particle.whirl {
+  bottom:calc(var(--case-water,24%) - 4px); left:19%; right:19%; height:5px;
+  border:1px solid #6e9ba8; transform-origin:center;
+  animation:case-stir .8s ease-in-out infinite alternate;
+}
+@keyframes case-rise {
+  from { transform:translateY(2px); opacity:.9; }
+  to { transform:translateY(-23px); opacity:.12; }
+}
+@keyframes case-stir {
+  from { transform:scaleX(.65) rotate(-7deg); }
+  to { transform:scaleX(1) rotate(7deg); }
+}
+/* ---------- 台面可见对象：蜡烛 / 铁丝 / 酯层 / 接收瓶水位 -----------------
+   与容器同一套扁平画法（细边、低饱和、2px 圆角），不加阴影噪点。
+   对象只表达「看得见的状态」，不参与判定。 */
+.bench-objects { position:absolute; inset:0; z-index:3; pointer-events:none; }
+.bench-objects > i { position:absolute; display:block; }
+
+.bench-candle { left:50%; bottom:1px; width:13px; height:40%; transform:translateX(-50%); }
+.bench-candle .wax { position:absolute; left:0; bottom:0; width:100%; height:82%;
+  background:linear-gradient(#fbf6ea,#efe4cf); border:1px solid #cfc0a4; border-radius:3px 3px 2px 2px; }
+.bench-candle .wick { position:absolute; left:50%; bottom:82%; width:2px; height:9%;
+  background:#4a3e34; transform:translateX(-50%); border-radius:1px; }
+.bench-candle .flame { position:absolute; left:50%; bottom:89%; width:13px; height:20px;
+  transform:translateX(-50%) scale(.01); opacity:0; transform-origin:50% 100%;
+  background:radial-gradient(ellipse at 50% 72%,#fff3b0 0 28%,#ffc95d 55%,#e87531 82%,#e8753133 100%);
+  border-radius:50% 50% 46% 46%/62% 62% 38% 38%;
+  transition:transform .18s ease-out,opacity .18s ease-out; }
+.bench-candle.lit .flame { transform:translateX(-50%) scale(1); opacity:1;
+  animation:bench-flicker 1.4s ease-in-out infinite alternate; }
+.bench-candle.out .flame { transform:translateX(-50%) scale(.01); opacity:0; }
+.bench-candle.out .smoke { position:absolute; left:50%; bottom:90%; width:5px; height:14px;
+  transform:translateX(-50%); border-inline:1px solid #b9c2c2; border-radius:50%; opacity:0;
+  animation:bench-smoke 1.8s ease-out forwards; }
+@keyframes bench-flicker {
+  from { transform:translateX(-50%) scale(.92) rotate(-2deg); }
+  to { transform:translateX(-50%) scale(1.04) rotate(2deg); }
+}
+@keyframes bench-smoke {
+  from { transform:translate(-50%,0); opacity:.75; }
+  to { transform:translate(-50%,-16px); opacity:0; }
+}
+
+/* 铁丝：一根斜放的金属丝；加热氧化后整根变粗、变暗，就是那层深色氧化膜 */
+.bench-wire { left:16%; right:22%; bottom:12%; height:54%;
+  background:linear-gradient(74deg,transparent 47.6%,#9aa1a6 47.6% 52.4%,transparent 52.4%); }
+.bench-wire.oxidized { background:linear-gradient(74deg,transparent 45.4%,#34393c 45.4% 54.6%,transparent 54.6%); }
+.bench-wire b { display:none; }
+
+/* 两层液相：酯层浮在液面最上一段，水相铺在下面。
+   只画酯层会在管内留下一条悬空色带——看不出「分层」，也看不出管里有液体；
+   水解后酯层归零、水相仍在，才看得出「两层并成一层」。
+   水相要比玻璃底色深一档、并留一条液面高光，否则装满液体的试管看着像空管。 */
+.bench-aqueous { left:9%; right:9%; bottom:2px; height:var(--aqueous-h,40%);
+  background:linear-gradient(#cfe8f1f7,#b7dae7f7); border-radius:2px 2px 6px 6px;
+  border-top:1px solid #9fc6d3; opacity:.97;
+  transition:height .45s ease,opacity .45s ease,background .45s ease; }
+.bench-aqueous::after { content:""; position:absolute; left:0; right:0; top:-2px; height:2px;
+  background:#ffffffe0; border-radius:50%; }
+.bench-aqueous.cleared { background:linear-gradient(#dbedf4fb,#c3e0eafb); border-top-color:#a6cad7; }
+.bench-organic { left:10%; right:10%; bottom:var(--organic-bottom,30%); height:var(--organic-h,18%);
+  background:linear-gradient(#fdf6df,#f2e5b8); border-radius:2px 2px 0 0;
+  border-bottom:1px solid #dcc98d; opacity:.92;
+  transition:height .45s ease,opacity .45s ease,bottom .45s ease; }
+.bench-organic.cleared { height:0; opacity:0; border-bottom-color:transparent; }
+
+/* 接收瓶里的水：排水集气前接近满瓶，收集后水位下降 */
+.bench-water { left:13%; right:13%; bottom:3%; height:86%;
+  background:linear-gradient(#d9eef7cc,#bfe0efcc); border-radius:2px; transition:height .6s ease; }
+.bench-water.low { height:34%; }
+.bench-water::after { content:""; position:absolute; left:0; right:0; top:0; height:3px;
+  background:#ffffffb8; border-radius:50%; }
+
+/* 倒扣的集气瓶：瓶口朝下。容器的外形是玻璃皮肤（skinned），改圆角看不出来，
+   所以整只瓶转 180°——瓶口、瓶底、皮肤高光一起翻过去，才是真的倒扣。
+   瓶里的水仍按「水面在上、瓶口在下」摆：水层改从顶部定位，翻转后正好落在瓶口这端。 */
+.hbox.jar.inverted { transform:rotate(180deg); }
+.hbox.jar.inverted .bench-water { top:3%; bottom:auto; }
+.hbox.jar.inverted .bench-water::after { top:auto; bottom:0; }
+
+/* 水槽：倒扣的瓶口泡在水里，不然瓶口悬空，看不出是排水法。
+   只比瓶身宽一点、浅一只，画成一层薄水加一道边，不是一块白板。 */
+.bench-trough { position:absolute; z-index:3; pointer-events:none; overflow:hidden;
+  border:1px solid #a9bfbb; border-top:1px solid #c2d6d1; border-radius:2px 2px 7px 7px;
+  background:linear-gradient(#eef8fbdd,#dcf0f6e8);
+  box-shadow:inset 0 4px 7px -6px #6f9391aa; }
+/* 盆里的水：瓶里排出来的水进了水槽，水面抬一点——和瓶内水位下降是同一件事 */
+.bench-trough::before { content:""; position:absolute; left:0; right:0; bottom:0;
+  height:var(--trough-water,62%); background:linear-gradient(#cfeaf3dd,#b0d9e7ee);
+  transition:height .6s ease; }
+.bench-trough.filled { --trough-water:82%; }
+.bench-trough::after { content:""; position:absolute; left:0; right:0;
+  bottom:var(--trough-water,62%); height:1.5px; background:#ffffffe0; border-radius:50%;
+  transition:bottom .6s ease; }
+
+/* 布景连线：装置之间真有一根导管。只负责「看着对」，判定不看它 */
+.bench-hose { position:absolute; left:0; top:0; width:100%; height:100%;
+  pointer-events:none; z-index:4; overflow:visible; }
+.bench-hose .hose-outer { fill:none; stroke:#8b9c98; stroke-width:3.4;
+  stroke-linecap:round; stroke-linejoin:round; }
+.bench-hose .hose-inner { fill:none; stroke:#ffffffa8; stroke-width:1;
+  stroke-linecap:round; stroke-linejoin:round; }
+/* 导管中段的小叉：点它就拆掉这根管子。pointer-events 要单独打开，
+   父级 svg 是 none，否则这块点不到 */
+.bench-hose .hose-x { pointer-events:auto; cursor:pointer; }
+.bench-hose .hose-x .hose-x-hit { fill:transparent; stroke:none; pointer-events:all; }
+.bench-hose .hose-x circle { fill:#fff; stroke:#93a29e; stroke-width:1.2; }
+.bench-hose .hose-x path { stroke:#5f6567; stroke-width:1.7; stroke-linecap:round; }
+.bench-hose .hose-x:hover circle, .bench-hose .hose-x:focus-visible circle { fill:#fdeceb; stroke:#d9534f; }
+.bench-hose .hose-x:hover path, .bench-hose .hose-x:focus-visible path { stroke:#d9534f; }
+/* 试管口的小橡胶塞：导管从它中间穿出 */
+.bench-stopper { left:50%; top:-4px; width:14px; height:7px; transform:translateX(-50%);
+  background:linear-gradient(#5f6567,#383c3e); border-radius:2px;
+  box-shadow:0 1px 1px #00000022; }
+/* 导管已画在台面上时，托盘里的单孔塞装饰图不再单独悬空 */
+.scene.bench-hosed .tool[data-tool="stopper_tube"] { opacity:0 !important; pointer-events:none; }
+/* 水槽已经画在瓶口下面，托盘里的水槽贴图不再单独摆一份 */
+.scene.bench-inverted .tool[data-tool="water_trough"] { opacity:0 !important; pointer-events:none; }
+/* 铁架台对不上被加热的容器、又会压到接收瓶时，宁可不画这只架子 */
+#scene.bench-stand-away .tool[data-tool="iron_stand"] { opacity:0 !important; pointer-events:none; }
+/* 装置贴图要抓得住：底版把 .tool 定在 z-index:1，而容器玻璃 .vskin 是 2，
+   塞子 / 导管 / 滴管贴在管口时永远压在玻璃下面——指针一按就命中容器，
+   表现出来就是「这些贴图拖不动」。抬到容器之上，塞子才算真的插在管口。
+   铁架台、石棉网、漏斗仍是「夹住 / 托住」容器的，压在容器后面才不挡液面。 */
+.scene-world .tool.show { z-index:4; }
+.scene-world .tool.dragging { z-index:9; }
+/* 容器所在的 #holders 实际是 z-index:2（不是 3，上面那句注释写错了，这里不跟着错），
+   贴图必须比它高才按得到；.vskin 的 2 也跟着被压过去。
+   石棉网是垫在容器底下的，留在后面。 */
+.scene-world .tool.show[data-tool="wire_gauze"] { z-index:2; }
+/* 铁架台也是「夹住」容器的，按上面那条注释本该在容器后面，但一直留在 4。
+   代价是它 158×158 的透明贴图会吞掉压在下面的一切指针：R05 的 h1 容器「×」
+   看得见、点不着（elementFromPoint 命中 img[data-tool=iron_stand]），
+   而这个按钮是把容器删掉的唯一入口。全 35 个案例扫过，只有这一处被挡，
+   所以只降铁架台，不动全局层叠。 */
+.scene-world .tool.show[data-tool="iron_stand"] { z-index:1; }
+/* 玻璃棒同理：它 108px 宽、20° 斜放，透明贴图的外接框横跨台面右侧 70%~99%。
+   手机上台面只有 248px 高、下排只剩两个空位时，新容器就会被摆到它下面——
+   真机实测：烧杯的「当前」和「×」被棒子压住，点不到（与 87 节铁架台同一成因）。
+   棒子是「伸进容器里搅」的器材，本来就该在容器后面。 */
+.scene-world .tool.show[data-tool="glass_rod"] { z-index:1; }
+/* 可抓的器材给一点跟手反馈：按住时整件稍微提亮，松手还原（不加方框，
+   镂空贴图外面套一圈矩形看着像被框选） */
+.scene-world .tool.show:hover { filter:drop-shadow(0 8px 16px rgba(30,41,59,.15)) brightness(1.04); }
+.scene-world .tool.show.dragging { cursor:grabbing; filter:drop-shadow(0 16px 14px rgba(27,33,30,.18)) brightness(1.06); }
+
+/* 漏斗的液面（阶段 58）：和分液漏斗同一个毛病，只是方向相反。
+   漏斗是「上宽锥体 + 下细管」：按轮廓量，锥体占 0%~62%，管宽 11px（占 100% 高的 62%~100%）。
+   贴底那一块 42% 高正好整块落进细管里，被 --skin-mask 裁完只剩一条线，
+   学生看到的还是「装了水也是空的」。
+   把液面抬进锥体下部：底边 38%、高 24%，竖向覆盖 38%~62%（锥体下段）；
+   锥体本身就是上宽下窄，遮罩裁出来的正好是「液面在下、锥壁在内」的那个楔形。
+   与分液漏斗一样要 !important：height 是内联样式，bottom 走类选择器也一并写死，
+   免得两条规则靠书写顺序互相踩。 */
+#vessel[data-inst="funnel"] .liquid,
+#holders .holder[data-inst="funnel"] .liquid {
+  /* 液面从锥体下段一直落到细管口：堵住下端时水会灌进细管，
+     只画锥体那一截反而像「悬在半空」。上沿停在 38%（锥体中段偏下）。 */
+  bottom: 0 !important;
+  height: 62% !important;
+  /* 漏斗的器身图是不透明白玻璃（原图直接当 skin 用），液面压在它下面就被盖住了。
+     其它玻璃容器用的是专门的半透明 skin 图，透得出来；漏斗没有第二张图，
+     所以把液面抬到皮肤之上——反正遮罩会把超出锥体的部分裁掉。 */
+  z-index: 3;
+}
+/* 固体同理：不加这一条，氯化钠会落在 skin 下面，学生看到「放了盐但什么也没有」。
+   底边抬到 40%，落在锥体里而不是细管口。 */
+#vessel[data-inst="funnel"] .solid,
+#holders .holder[data-inst="funnel"] .solid {
+  bottom: 40%;
+  z-index: 3;
+}
+
+/* 分液漏斗的液面位置：它不是直筒，不能按「贴底」画。
+   底版渲染容器内容时，不论什么形状，液体都是「bottom:0 + 高度 42%」的一块矩形，
+   再由 --skin-mask 按轮廓裁掉 —— 这对烧杯、试管、锥形瓶这类「底部就是底」的形状是对的。
+   分液漏斗是「上塞—中部球—下细管」，按 --skin-mask（57×160）逐行量不透明宽度：
+     球部 18%~54%（最宽在 32%，53px），细管 54%~100%（最窄 3px，活塞处 17px）。
+   贴底那一块正好整个落进 3px 宽的细管里，学生看到的就还是「装了水也是空的」
+   （实测：DOM 里 .liquid 存在、高度 42%、颜色正确，画面上几乎没有）。
+   所以把液面抬到球部下半：底边 50%、高 22%，竖向覆盖 28%~50%。
+   height 是内联样式，必须 !important 才盖得住；bottom 走类选择器即可，
+   一并写 !important 是为了让这条规则整块自洽，不依赖书写顺序。
+   装两种不相溶液体时仍是一整块（分层还没做），这里只解决「看不见」。 */
+#holders .holder[data-inst="separatory_funnel"] .liquid {
+  bottom: 50% !important;
+  height: 22% !important;
+}
+
+#worldLiveResult { padding:11px 12px 8px; scroll-margin-top:var(--top-gap); }
+#worldLiveResult h3 { margin:0 0 5px; font-size:14px; }
+#worldLiveResult p { margin:2px 0; }
+.world-observation-context { font-size:12px; color:var(--ink-2); }
+.world-observation-detail { font-weight:650; }
+.world-observation-rows { margin:6px 0 0; padding:0; list-style:none; }
+.world-observation-rows li { padding:6px 0; border-top:1px solid var(--rule); }
+
+/* 加热时酒精灯站在容器正下方，容器的名字 / 试剂行必须让开——
+   不然火焰正好压在「高锰酸钾」上，字看不清、× 也按不到。
+   平移量 = 自身半宽 + 灯半宽（25px）：标签左缘刚好落在灯的右缘之外。
+   用 transform 而不是改定位，是因为 .holder 用 translate(-50%,-100%) 锚底边，
+   改成绝对定位会让容器自己跟着位移。 */
+.scene.heating #holders .holder.lamp-under .hlabel,
+.scene.heating #holders .holder.lamp-under .htools{ transform: translateX(var(--label-shift, 0px)); }
+
+/* 加热时容器要沉下去插进火焰：灯站在台面上够不到悬空的容器（实测 R05 18、
+   R04 39、R22 39、R30 53px）。位移量 --drop-y 由 bench-scene.js 每帧按焰顶与
+   管底实测差值算出来，这里只负责消费。
+
+   只移动 .hbox（瓶身），不动 .holder：整只 holder 一起沉会把下方的标签一起带下去，
+   冒烟立刻报「名称被台面裁切（试管当前）」——台面下沿就那么高。
+   瓶身沉下去、标签留在原位，正好也是加热时应有的样子（加热时标签已被 --label-shift
+   横移到灯的另一侧，不会压在火上）。
+
+   用独立的 translate 属性而不是 top / margin / transform：
+   · top：renderScene 会周期性把 inline top 重写回纯槽位值，抢不过它；
+     且 inline 有两种形态（纯百分比 / calc(89% - 499px)），后者当基准会把容器推到飞顶。
+   · margin：.holder 的 translate(-50%,-100%) 取自身高度，margin 改高度会把位移反馈掉。
+   · transform：会覆盖现有的 translate(-50%,-100%)，缩放和锚点一起坏。
+   translate 是独立变换属性，排在 transform 之前应用，两者互不影响。 */
+.scene.heating #holders .holder.lamp-under .hbox {
+  translate: 0 var(--drop-y, 0px);
+}

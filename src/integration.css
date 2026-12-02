@@ -1,0 +1,389 @@
+:root {
+  --paper: #eef0eb;
+  --panel: #fcfcf8;
+  --ink: #172f2d;
+  --ink-2: #36504d;
+  --ink-3: #546b66;
+  --rule: #d8e0d8;
+  --rule-2: #bccdc2;
+  --seal: #176458;
+  --seal-dark: #10483f;
+  --glass: #d0efe4;
+  --book: #f6f4e8;
+  --top-gap: 78px;
+  --sans: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --serif: var(--sans);
+}
+
+[hidden] { display: none !important; }
+.btn, header.top .btn {
+  border-radius: 5px;
+  padding: 6px 11px;
+  box-shadow: none;
+  min-height: 35px;
+}
+.btn:hover, button.card:hover, button.inst:hover { box-shadow: none; transform: none; }
+.btn.primary, #labDirectory.btn.primary { background: var(--seal); border-color: var(--seal); box-shadow: none; }
+.btn.primary:hover, #labDirectory.btn.primary:hover { background: var(--seal-dark); border-color: var(--seal-dark); transform: none; box-shadow: none; }
+header.top.lab-header {
+  min-height: 63px;
+  padding: 9px max(22px,calc((100vw - 1560px) / 2));
+  gap: 12px;
+  background: #173631;
+  color: #f6faf2;
+  border-bottom: 1px solid #254841;
+  backdrop-filter: none;
+}
+.lab-brand { display: flex; align-items: center; gap: 11px; margin: 0; white-space: nowrap; color: inherit; font-size: 19px; font-weight: 700; }
+.lab-brand > span {
+  width: 13px;
+  height: 24px;
+  position: relative;
+  transform: rotate(26deg);
+  margin: 0 4px;
+  border: 2px solid #a8d7c2;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+.lab-brand > span::before { content: ""; position: absolute; top: 0; left: -4px; right: -4px; border-top: 2px solid #a8d7c2; }
+.lab-brand > span::after { content: ""; position: absolute; inset: 10px 2px 2px; background: #a8d7c2; border-radius: 0 0 6px 6px; }
+.lab-header .mode { margin: 0; padding: 0; color: #c4dbd1; }
+.lab-header .mode::before { border-radius: 50%; }
+.lab-services { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+.lab-services .btn { color: #e6efe8; background: transparent; border-color: #547069; text-decoration: none; white-space: nowrap; }
+.lab-services .btn:hover { background: #284e46; color: white; }
+.lab-menu { position: relative; }
+.lab-menu > summary { display: grid; place-items: center; list-style: none; cursor: pointer; }
+.lab-menu > summary::-webkit-details-marker { display: none; }
+.lab-menu > div { position: absolute; z-index: 2; inset: calc(100% + 6px) 0 auto auto; min-width: 134px; padding: 5px; border: 1px solid var(--rule-2); border-radius: 6px; background: var(--panel); box-shadow: 0 6px 14px #172f2d22; }
+.lab-menu a { display: block; padding: 9px; border-radius: 4px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.lab-menu a:hover, .lab-menu a:focus-visible { background: var(--glass); }
+#labExplore[aria-expanded="true"] { background: #284e46; }
+#labDirectory.btn.primary { display: inline-flex; align-items: center; gap: 7px; background: #d1eddf; border-color: #d1eddf; color: #133b32; font-weight: 700; }
+#labDirectory.btn.primary:hover { background: #f1faf6; color: #133b32; }
+.directory-icon { width: 13px; height: 12px; border: 1px solid currentColor; border-radius: 2px; position: relative; }
+.directory-icon::after { content: ""; position: absolute; inset: 3px 2px; border-block: 1px solid currentColor; }
+.lab-jumps { display: none; }
+
+#legacyLab, #labShelf, #labBench, #labRecord, #drawers, #drawerLibrary, #drawerOnline,
+#benchLearning, #scene, #stageLoadStatus, #worldTitlePanel, #worldOperationPanel, #benchExplore { scroll-margin-top: var(--top-gap); }
+#legacyLab {
+  grid-template-columns: minmax(215px,245px) minmax(0,1fr) minmax(228px,280px);
+  max-width: 1604px;
+  align-items: start;
+  margin: 0 auto;
+  padding: 18px 22px 10px;
+  gap: 14px;
+}
+#legacyLab > .col { order: unset; padding: 0; border: 1px solid var(--rule-2); box-shadow: none; border-radius: 8px; }
+#legacyLab :is(.shelf,.record) > h2, .bench-head {
+  margin: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+  min-height: 49px;
+  font-size: 16px;
+}
+.bench-head { justify-content: space-between; align-items: center; }
+.bench-head h2 { margin: 0; font-size: 16px; }
+.bench-count { color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+#benchExplore { padding: 12px; border-bottom: 1px solid var(--rule-2); background: #f1f6ee; }
+.explore-heading, .explore-form-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.explore-heading { justify-content: space-between; margin-bottom: 7px; }
+.explore-heading h3 { margin: 0; font-size: 15px; }
+#exploreForm { display: grid; gap: 5px; }
+#exploreForm label { color: var(--ink-2); font-size: 12px; }
+#exploreQuestion { min-height: 42px; padding: 7px 9px; width: 100%; border: 1px solid var(--rule-2); border-radius: 5px; background: var(--panel); color: var(--ink); }
+.explore-example { margin-top: 6px; }
+#exploreFeedback, .explore-setup { color: var(--ink-2); font-size: 12px; }
+#exploreFeedback { margin: 8px 0 0; }
+#exploreFeedback a { color: var(--seal-dark); }
+#exploreResults { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,215px),1fr)); gap: 8px; margin-top: 8px; }
+.explore-idea { padding: 10px; background: var(--panel); border: 1px solid var(--rule); border-radius: 5px; overflow-wrap: anywhere; }
+.explore-idea h4 { margin: 0 0 6px; color: var(--seal-dark); font-size: 14px; }
+.explore-idea p { margin: 0 0 7px; }
+#exploreAgain { margin: 0 12px 6px; }
+#worldExplorationPlan { padding: 8px 12px; background: #f3f8f1; border-bottom: 1px solid var(--rule); }
+#worldExplorationPlan h3 { margin: 0; font-size: 14px; }
+#worldExplorationPlan p { margin: 3px 0; color: var(--ink-2); font-size: 13px; }
+#worldExplorationPlan summary { width: fit-content; padding: 3px 0; cursor: pointer; color: var(--seal-dark); font-size: 12px; }
+#worldExplorationGroups { display: flex; gap: 6px; }
+#worldExplorationGroups button { min-height: 29px; }
+#worldExplorationGroups button[aria-pressed="true"] { border-color: var(--seal); color: var(--seal-dark); background: var(--glass); }
+
+.shelf-switch { display: grid; grid-template-columns: repeat(2,1fr); padding: 0 12px; border-bottom: 1px solid var(--rule); }
+.shelf-switch button { padding: 8px 4px; border-bottom: 2px solid transparent; font-weight: 650; color: var(--ink-2); }
+.shelf-switch button[aria-pressed="true"] { color: var(--seal-dark); border-bottom-color: var(--seal); }
+#labReagents, #labInstruments { padding: 11px 12px 9px; }
+#labReagents .shelf-search { display: block; margin: 0; }
+#labReagents .search { margin: 0; background: #fff; border-radius: 5px; }
+.bench-disclosure { border-top: 1px solid var(--rule); }
+.bench-disclosure > summary, .shelf-help > summary, .result-help > summary {
+  padding: 8px 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+#reagentFilters { border: 0; }
+#reagentFilters .chips { gap: 4px; margin-bottom: 9px; }
+#reagentFilters .chip { padding: 3px 7px; }
+#reagentFilters .chip.on { background: var(--seal); box-shadow: none; }
+/* 一屏 8 张、要滚 16 屏，找一种试剂得先滚过几十张：高度跟着视口走。
+   窄屏仍是 280px（见下面的媒体查询）——手机上一屏高过台面就看不到架子以外的东西。 */
+#substances { max-height: min(64vh,700px); padding: 0 5px 0 0; mask-image: none; }
+#substances button.card { border-radius: 5px; padding: 7px 5px; gap: 7px; margin: 0 0 3px; background: transparent; box-shadow: none; }
+#substances button.card[aria-pressed="true"], #instruments button.inst[aria-pressed="true"] { background: #dcefe4; border-color: var(--seal); }
+#substances .swatch { border-radius: 4px; }
+.shelf-footer { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: center; padding-top: 8px; }
+.shelf-footer .atlas-open, .shelf-footer #btnOpenOnline { margin: 0; padding: 1px 0; min-height: 32px; background: transparent; color: var(--seal-dark); border: 0; font-size: 12px; }
+.shelf-help { flex-basis: 100%; margin: 0; }
+.shelf-help .sub { margin-bottom: 4px; }
+#labInstruments .inst-head { display: block; margin: 0 0 6px; }
+#instHint { display: block; margin: 0 0 4px; font-size: 11px; }
+#instruments { grid-template-columns: repeat(3,minmax(0,1fr)); max-height: min(44vh,345px); margin: 0; padding: 0 4px 0 0; mask-image: none; }
+#instruments.expanded { max-height: none; }
+#instruments .inst { gap: 4px; min-height: 51px; border-radius: 5px; box-shadow: none; }
+#instruments .inst .ico { width: 28px; height: 27px; }
+#worldShelfPanel { margin: 0 12px 12px; }
+
+.stage-toolbar {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  gap: 7px;
+  background: #f4f7f0;
+  border-bottom: 1px solid var(--rule-2);
+}
+.stage-tools, .stage-add, .stage-focus { display: flex; align-items: center; gap: 6px; }
+/* 按钮多到放不下时换行，别把整列顶宽——窄屏一旦横向溢出，
+   清单右边的「拆除」就被推出屏幕，等于没有入口 */
+.stage-tools { flex-wrap: wrap; }
+.stage-load-status { margin: 0; padding: 6px 12px; background: #edf6ee; border-bottom: 1px solid var(--rule); color: var(--seal-dark); font-size: 12px; }
+#drawTube[aria-pressed="true"] { background: var(--glass); color: var(--seal-dark); border-color: var(--seal); }
+#scene[data-drawing-tube], #scene[data-drawing-tube] * { cursor: crosshair; }
+#scene[data-drawing-tube] { touch-action: none; }
+.tube-list { margin: 0 12px; }
+.tube-list ul { list-style: none; margin: 0 0 7px; padding: 0; }
+.tube-list li { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; }
+.tube-list li .tube-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 拆除必须看着像个按钮：之前只是一行浅灰小字，容易被当成说明文字 */
+.tube-list li button {
+  flex: 0 0 auto; padding: 2px 10px; border: 1px solid var(--rule-2); border-radius: 6px;
+  background: var(--panel); color: var(--ink-2); font-size: 12px; line-height: 1.6; cursor: pointer;
+}
+.tube-list li button:hover, .tube-list li button:focus-visible { border-color: var(--seal); color: var(--seal-dark); }
+#scene .lamp-menu { max-width: calc(100% - 16px); flex-wrap: wrap; }
+#scene .lamp-menu button { min-height: 30px; }
+.tube-remove[hidden] { display: none; }
+/* 台面上有导管时，工具栏里常驻一个「拆除导管」入口，不必翻到下面的清单 */
+.tube-remove { border-color: var(--rule-2); color: var(--ink-2); }
+.tube-remove:hover { border-color: var(--seal); color: var(--seal-dark); }
+.stage-toolbar select { min-height: 35px; max-width: 140px; padding: 4px; margin: 0; border: 1px solid var(--rule-2); border-radius: 4px; background: var(--panel); font-size: 12px; }
+.stage-focus { font-size: 11px; color: var(--ink-2); }
+.stage-focus select { color: var(--ink); font-weight: 650; }
+.stage-focus select:disabled { background: transparent; border-color: transparent; padding-inline: 0; opacity: 1; appearance: none; }
+.stage-settings { position: relative; }
+.stage-settings > summary, #btnAddHolder {
+  min-height: 35px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--seal-dark);
+  white-space: nowrap;
+  cursor: pointer;
+}
+#btnAddHolder { border: 1px solid var(--rule-2); border-radius: 4px; background: var(--panel); font-weight: 650; }
+#btnAddHolder:hover { background: #e5f2e9; }
+.stage-settings > div {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 15;
+  display: grid;
+  gap: 3px;
+  width: max-content;
+  padding: 5px;
+  background: var(--panel);
+  border: 1px solid var(--rule-2);
+  border-radius: 5px;
+  box-shadow: 0 5px 12px #172f2d14;
+}
+.stage-settings button { padding: 5px 8px; text-align: left; }
+.stage-settings button:hover { background: #e5f2e9; }
+.bench .zone { border: 0; border-radius: 0; overflow: visible; background: #e6eee2; box-shadow: none; }
+.bench .zone::before, .bench .scene::before { display: none; }
+.bench .scene {
+  background-color: #e4ede1;
+  /* 网格搬到会动的世界层（.scene-world）上了：这里再画一层，就是一张静止的网格
+     压在移动的网格下面，拖动画布时两套纹路互相错位，看着像「纸没跟着动」。
+     底色留着——纸的世界层万一因取整露出 1px 缝，露出来的也是同一个绿，不是白线。 */
+  background-image: none;
+  border-bottom: 1px solid var(--rule-2);
+}
+.bench .scene:has(#holders > :nth-child(4)) { min-height: 405px; }
+
+/* 台面平移：手势归画布，不归页面滚动 -------------------------------------
+   底版把 touch-action:none 只写在 #scene 上，可它不继承。真机上指针命中的
+   是里面那层 #sceneWorld，浏览器按 #sceneWorld 自己的 auto 放行滚动手势，
+   按住一拖就在第 3 个 pointermove 后被 pointercancel 掐断（真机日志实测
+   「PM 3 → PC cancel」），于是「画布能拖」只在页面本身滚不动的环境里成立
+   ——iframe 诊断页能拖、真实页面拖不动，差的就是这一条。
+   铺满台面的 #holders 同理，它是 pointer-events:none 的定位层，
+   但手指落点仍然先命中的是它。 */
+.bench .scene,
+.bench .scene #sceneWorld,
+.bench .scene #holders { touch-action: none; }
+
+/* 「居中」：平移偏出去才出现，用来把拖到画外的容器找回来。
+   做成右上角一颗小圆标而不是带字的按钮：容器放大后杯口会顶到台面上沿，
+   带字按钮正好压在杯口上，挡住的恰是刚放进去的东西。28px 圆点 + 半透明，
+   真机上再放大到 40（见 mobile-views.css 的 coarse 段）。
+   世界层是 z-index:1、容器层 3，这里 5。 */
+#sceneRecenter {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--rule-2);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  color: var(--ink-2);
+  font: 14px/1 var(--sans);
+  line-height: 1;
+  cursor: pointer;
+}
+#sceneRecenter[hidden] { display: none; }
+#sceneRecenter:hover { border-color: var(--seal); color: var(--seal-dark); background: var(--panel); }
+.stage-empty { position: absolute; top: 43%; left: 50%; transform: translate(-50%,-50%); display: grid; justify-items: center; gap: 8px; width: min(360px,92%); pointer-events: none; color: var(--ink-2); }
+.stage-empty img { object-fit: contain; }
+.stage-empty strong { font-weight: 650; }
+.stage-empty button { pointer-events: auto; }
+.stage-empty-hint { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); text-align: center; }
+.stage-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
+#sceneHint { padding: 2px 4px; background: #e4ede1ed; color: var(--ink-2); }
+.bench .action-heading { margin: 9px 12px 4px; font-size: 12px; }
+#benchActions { margin: 0 12px; }
+#benchActions { margin-top: 5px; }
+#benchActions > summary { color: var(--seal-dark); }
+#benchActionName { margin-inline-start: 6px; font-weight: 650; }
+#benchActions .actions, #benchActions .action-heading { margin-inline: 0; }
+/* 演示、清台：紧贴执行实验的一行，两个等宽，不折叠 */
+.bench .bench-quickbar { display: flex; gap: 6px; margin: 0 12px; padding: 0 0 9px; }
+.bench .bench-quickbar .btn { flex: 1 1 0; min-height: 32px; justify-content: center; }
+/* 清台原是透明边框的次要按钮，单摆像一行文字；并排时要看得出是按钮 */
+.bench .bench-quickbar .btn.ghost { border-color: var(--rule-2); background: #fff; color: var(--ink-2); }
+.bench .bench-quickbar .btn.ghost:hover { border-color: #b9c6bd; color: var(--ink); }
+.bench .actions { margin: 0 12px; grid-template-columns: repeat(auto-fit,minmax(72px,1fr)); gap: 4px; border: 0; }
+.bench button.act { min-height: 34px; margin: 0; padding: 5px; border-radius: 4px; color: var(--ink-2); }
+.bench button.act.go { background: #dcefe4; border-color: var(--seal); color: var(--seal-dark); box-shadow: inset 0 -2px var(--seal); font-weight: 700; }
+.bench .run-toolbar { position: static; gap: 6px; margin: 9px 12px 0; padding: 8px 0; }
+.run-toolbar #runState { flex: 1 1 140px; font-size: 11px; }
+#btnRun { min-width: 94px; font-weight: 700; }
+#worldOperationPanel, #benchInventory { margin: 0 12px; }
+#benchInventory:last-child { margin-bottom: 4px; }
+#benchInventory .selection { border: 0; padding: 0 0 9px; }
+#worldOperationPanel, #worldShelfPanel { background: #f3f8f1; border: 1px solid var(--rule); border-radius: 5px; }
+#worldOperationPanel > summary, #worldShelfPanel > summary, .world-title summary,
+.bench-learning summary { color: var(--seal-dark); }
+#worldOperationPanel > summary { padding: 2px 0; }
+.world-tabs button, .world-clock button, .world-actions button, .world-shelf-item {
+  background: #fafcf7;
+  border-color: var(--rule-2);
+  border-radius: 4px;
+}
+.world-tabs [aria-pressed="true"], .world-clock [aria-pressed="true"], .world-shelf-item[aria-pressed="true"] {
+  background: var(--seal);
+  border-color: var(--seal);
+}
+.world-title { margin: 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: #f3f8f1; padding: 8px 12px; }
+.bench .task-action { margin: 8px 12px 0; background: #f3f8f1; border-radius: 5px; }
+.world-title h3 { color: var(--ink); font-size: 14px; }
+.world-operation-link { display: inline-block; padding: 2px 0; color: var(--seal-dark); }
+.world-title .world-title-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.world-title .world-title-tools button { min-height: 28px; }
+#worldLessonDetails > summary { margin-top: 3px; }
+.task-action select { min-height: 34px; }
+
+#legacyLab > .record { background: var(--book); }
+.record .result-body { margin: 0 12px; padding: 10px 0; overflow-wrap: anywhere; }
+.record .result-body > .sub:only-child { margin: 0; padding: 5px 0; }
+.record .result-body h3 { font-size: 15px; font-weight: 650; }
+.record .bench-learning {
+  margin: 0 12px;
+  padding: 9px 0;
+  border: 0;
+  border-block: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+}
+.record .bench-learning h3 { font-size: 13px; }
+.record .bench-learning:has(.world-notes:not([hidden])) .learning-head { display: none; }
+.record .bench-learning:not(:has(#benchTask:not([hidden]), .world-notes:not([hidden]), #priorLesson:not([hidden]))) { display: none; }
+.record .world-notes { border-top: 0; margin: 0; }
+.record .result-help, #labHistory, .record-stat { margin: 0 12px; }
+#labHistory { border-top: 0; }
+#labHistoryCount { font-weight: 650; color: var(--seal-dark); margin-left: 3px; }
+#labHistory .log { margin-top: 0; min-height: 0; max-height: 230px; border-color: var(--rule); }
+#labHistory .log-empty { padding: 5px; max-width: none; }
+#labHistory .log-empty::before { display: none; }
+#labHistory .foot { position: static; background: transparent; gap: 5px; }
+.record .result-help { border-top: 1px solid var(--rule); }
+.record-stat { margin: 0; padding: 0 0 8px; }
+.exercise-import { margin: 10px max(22px,calc((100vw - 1560px) / 2)); }
+.exercise-import > summary { width: fit-content; padding: 4px 0; color: var(--seal-dark); cursor: pointer; }
+.exercise-import .exercise { margin: 6px 0 0; }
+.lab-safety { margin: 10px 22px 20px; font-size: 12px; }
+.lab-safety > summary { cursor: pointer; }
+.lab-safety .safety { margin: 6px 0; }
+
+#drawerCatalog[open] { top: var(--top-gap); width: min(720px,calc(100% - 36px)); border-color: var(--rule-2); background: var(--panel); }
+.curriculum-heading h2, .activity-name, .extension-entry h3 { color: var(--ink); }
+.curriculum-tab[aria-pressed="true"] { background: var(--seal); border-color: var(--seal); }
+.curriculum-entry > summary:hover, .curriculum-entry[open] > summary { background: #e9f2e9; }
+.activity-state.available { background: #e5f2e9; color: var(--seal-dark); border-color: var(--rule-2); }
+.curriculum-tab, .parallel-example, .catalog-extensions { background: #f2f6ee; color: var(--ink-2); border-color: var(--rule); }
+
+@media (max-width: 1130px) and (min-width: 861px) {
+  #legacyLab { grid-template-columns: 205px minmax(0,1fr) 220px; padding-inline: 14px; gap: 10px; }
+}
+@media (max-width: 860px) {
+  :root { --top-gap: 91px; }
+  #drawerCatalog[open] { width: min(720px,calc(100% - 18px)); }
+  header.top.lab-header { flex-wrap: wrap; justify-content: space-between; padding: 7px 10px 0; gap: 3px 5px; }
+  .lab-brand { font-size: 14px; gap: 4px; }
+  .lab-brand > span { transform: scale(.7) rotate(26deg); margin: 0 2px; }
+  .lab-header .mode { display: none; }
+  .lab-services { margin: 0; gap: 4px; }
+  .lab-services .btn { min-height: 33px; padding: 5px 6px; font-size: 11px; }
+  #exploreQuestion { font-size: 16px; }
+  .directory-icon { display: none; }
+  .lab-jumps { display: grid; grid-template-columns: repeat(3,1fr); flex-basis: 100%; border-top: 1px solid #547069; margin-top: 3px; text-align: center; }
+  .lab-jumps a { display: grid; place-items: center; min-height: 37px; color: #e6efe8; text-decoration: none; }
+  .lab-jumps a:hover { background: #284e46; }
+  #legacyLab { grid-template-columns: minmax(0,1fr); padding: 9px 9px 5px; gap: 10px; }
+  #legacyLab > .bench { order: -1; }
+  #legacyLab > .record { order: 2; }
+  #substances { max-height: 280px; }
+  .stage-toolbar { padding-inline: 8px; }
+  .stage-focus select { max-width: 115px; }
+  .bench .scene { height: clamp(225px,calc(var(--scene-h) - 78px),460px); }
+  /* 倒扣的集气瓶 + 水槽比单只容器高：窄屏下托住瓶底与标签，别让标签贴到上沿被裁 */
+  .bench .scene.bench-inverted { min-height: 300px; }
+  /* 铁架台是固定像素的贴图，窄屏世界层只有 555px 宽时它会压到旁边的集气瓶上；
+     按场景高度缩一档，让它只罩住被加热的那只试管 */
+  .tool[data-tool="iron_stand"] { height: min(160px, calc(var(--scene-h,360px) * .44)); }
+  .bench .scene[data-process-active] { min-height: 340px; }
+  .bench .scene:has(#holders > :nth-child(4)) { min-height: 425px; }
+  .run-toolbar #runState { flex-basis: 100%; }
+  .bench .actions { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  #instruments { grid-template-columns: repeat(auto-fit,minmax(64px,1fr)); max-height: 230px; }
+}
+@media (max-width: 370px) {
+  :root { --top-gap: 116px; }
+  header.top.lab-header { justify-content: flex-start; }
+  .lab-brand { flex-basis: 100%; }
+}

@@ -1,0 +1,171 @@
+<main class="studio" id="learning" aria-label="化学实验学习">
+  <aside class="rail" aria-label="工作区">
+    <div class="brand"><span class="brand-symbol" aria-hidden="true">化</span><div><strong>化学实验室</strong><small>初中化学</small></div></div>
+    <nav class="rail-nav" aria-label="主导航">
+      <button type="button" data-workspace="catalog" aria-current="page"><span aria-hidden="true">▤</span>实验目录</button>
+      <button type="button" data-workspace="journal"><span aria-hidden="true">▧</span>实验记录 <small id="roundCount" hidden></small></button>
+      <a id="freeLink" data-free-link href="chem-lab-learning-preview.html#freeLab"><span aria-hidden="true">⊞</span>自由实验台</a>
+    </nav>
+    <div class="rail-course">
+      <h2>课程</h2>
+      <strong>物质的检验</strong>
+      <button type="button" data-workspace="lesson" class="course-current">石灰水证据课</button>
+    </div>
+      <p class="storage" id="saveStatus" role="status"></p>
+  </aside>
+
+  <div class="workspace">
+    <section id="catalogView">
+      <header class="page-head"><h1 id="catalogTitle" tabindex="-1">初中化学实验目录</h1><p>选择课标主题或拓展探究，进入同一实验台操作。</p></header>
+      <button type="button" class="text-action catalog-course" data-workspace="lesson">开始石灰水对照学习</button>
+      <div id="catalogGroups" class="catalog-groups"></div>
+      <div class="catalog-sources"><a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020230605524875861384.pdf" target="_blank" rel="noopener noreferrer">义务教育化学课标附录 4</a> <a href="https://www.ncet.edu.cn/u/cms/www/202311/241430136xjv.pdf#page=38" target="_blank" rel="noopener noreferrer">央馆初中化学基本实验目录</a></div>
+    </section>
+
+    <section id="lessonView" hidden>
+      <header class="page-head">
+        <div class="crumb"><span>物质的检验</span><span aria-hidden="true">/</span><span>石灰水与气体对照</span></div>
+        <h1 id="lessonTitle" tabindex="-1">哪种气体让石灰水变浑浊？</h1>
+        <p>让两组只差一个条件，再用你看到的现象回答这个问题。</p>
+        <a id="doLimewater" class="text-action" data-task-link="co2" href="chem-lab-learning-preview.html#practice-co2">去实验台亲手检验</a>
+        <details class="lesson-reference"><summary>查看参考做法与答案</summary>
+          <p>让两组都使用等量澄清石灰水，分别通入氮气和二氧化碳，在同一时点比较清晰度。两组通气时都有气泡，只有二氧化碳组变浑浊。在本模拟条件下，生成的碳酸钙小颗粒造成浑浊。</p>
+        </details>
+      </header>
+      <div class="round-strip">
+        <strong id="roundTitle">第 1 轮</strong>
+        <span id="roundMode"></span>
+        <button type="button" class="text-action" id="resumeRound" hidden>回到当前轮</button>
+        <button type="button" class="text-action" id="newRound" hidden>修改条件，开启新一轮</button>
+      </div>
+      <nav aria-label="实验步骤" class="step-nav">
+        <ol>
+          <li><button type="button" data-step="design"><span>1</span>设计对照</button></li>
+          <li><button type="button" data-step="observe" disabled><span>2</span>观察记录</button></li>
+          <li><button type="button" data-step="explain" disabled><span>3</span>证据解释</button></li>
+          <li><button type="button" data-step="transfer" disabled><span>4</span>迁移练习</button></li>
+        </ol>
+      </nav>
+
+      <div class="workbench">
+        <section class="viewer" aria-labelledby="viewerTitle">
+          <div class="viewer-head"><h2 id="viewerTitle" tabindex="-1">同步观察台</h2><span id="frameLabel" class="frame-label">准备中</span></div>
+          <div class="stand" id="stand" data-frame="start">
+            <article class="specimen">
+              <div class="glass" id="glassA" aria-hidden="true"><div class="liquid"></div><div class="gas-line"></div><i class="bubble one"></i><i class="bubble two"></i><i class="bubble three"></i></div>
+              <h3>A 组</h3><p id="gasAView">待选择气体</p>
+            </article>
+            <article class="specimen">
+              <div class="glass" id="glassB" aria-hidden="true"><div class="liquid"></div><div class="gas-line"></div><i class="bubble one"></i><i class="bubble two"></i><i class="bubble three"></i></div>
+              <h3>B 组</h3><p id="gasBView">待选择气体</p>
+            </article>
+          </div>
+          <p class="conditions">共同条件 · 等量澄清石灰水、相同通气方式、同一观察时点</p>
+          <div class="timeline" id="timeline" hidden>
+            <div class="times" role="group" aria-label="共同观察时点" id="times">
+              <button type="button" data-frame="start">开始前</button>
+              <button type="button" data-frame="during">通气中</button>
+              <button type="button" data-frame="end">结束时</button>
+            </div>
+            <button type="button" id="play" class="play" aria-label="播放观察过程">▶</button>
+          </div>
+          <details id="visualDetails" class="visual-details" hidden><summary>查看画面文字描述</summary><p id="viewDescription"></p></details>
+          <button type="button" class="viewer-jump" id="goToNotes" hidden>填写这个时点的观察 ↓</button>
+        </section>
+
+        <article class="notebook" aria-label="本轮实验单">
+          <button type="button" class="text-action previous-step" id="previousStep" hidden>上一步</button>
+          <section id="design" data-panel>
+            <h2 tabindex="-1">设计一组对照</h2>
+            <p>给两组分别选一种气体，写下你预测会发生什么。</p>
+            <form id="designForm">
+              <div class="pair">
+                <label>A 组通入<select id="gasA" required><option value="">选择气体</option><option value="n2">氮气 N₂</option><option value="co2">二氧化碳 CO₂</option></select></label>
+                <label>B 组通入<select id="gasB" required><option value="">选择气体</option><option value="n2">氮气 N₂</option><option value="co2">二氧化碳 CO₂</option></select></label>
+              </div>
+              <p class="warning" id="choiceHint" role="status" hidden>两组气体相同。可以先试跑，再比较这轮能提供什么证据。</p>
+              <label>我的预测<textarea id="guess" required maxlength="280" placeholder="我猜……组会……，因为……"></textarea></label>
+              <button class="primary" id="runRound" type="submit">运行本轮对照</button>
+              <button class="primary" type="button" data-go="observe" id="reviewObservation" hidden>查看本轮观察</button>
+            </form>
+            <details><summary>需要提示？</summary><p>先指出你打算改变哪个条件，再想象两组各自会出现的变化。</p></details>
+          </section>
+
+          <section id="observe" data-panel hidden>
+            <h2 tabindex="-1">记下同一时点的现象</h2>
+            <p>切换观察台的时点，再分别写下两组发生的变化。</p>
+            <button type="button" class="text-action mobile-jump" id="goToViewer">回到同步观察台 ↑</button>
+            <form id="observeForm">
+              <p class="evidence-time" id="observationFrame"></p>
+              <label>A 组观察<textarea id="noteA" required maxlength="280" placeholder="和开始前相比，A 组液体……"></textarea></label>
+              <label>B 组观察<textarea id="noteB" required maxlength="280" placeholder="和开始前相比，B 组液体……"></textarea></label>
+              <button class="primary" id="commitEvidence" type="submit">保存这两条证据</button>
+              <button class="primary" id="reviewExplanation" data-go="explain" type="button" hidden>查看本轮解释</button>
+              <button class="text-action" id="replayFromObservation" data-replay type="button" hidden>回到记录时点</button>
+            </form>
+            <details><summary>观察提示</summary><p>比较透过液体能否看清背景线条。先描述看到了什么，再想是什么物质造成的。</p></details>
+          </section>
+
+          <section id="explain" data-panel hidden>
+            <h2 tabindex="-1">这两条证据支持什么？</h2>
+            <div id="record" class="evidence"></div>
+            <button type="button" class="text-action replay" data-replay>重看证据时点</button>
+            <details><summary>证据提示</summary><p>先说两组在同一时点有什么差异，再说这个差异支持什么。若两组条件相同，想想改变哪一个条件才有办法检验。</p></details>
+            <form id="explainForm">
+              <p id="firstExplanation" class="evidence" hidden></p>
+              <label><span id="inferenceLabel">我的解释</span><textarea required maxlength="400" id="inference" placeholder="我观察到……，所以在本轮条件下……"></textarea></label>
+              <button class="primary" type="submit" id="explainSubmit">提交解释并查看参考</button>
+              <p class="status" id="revisionStatus" role="status"></p>
+            </form>
+            <div class="reference" id="reference" hidden>
+              <h3>对照参考</h3><p id="science"></p>
+              <details id="equationDetails">
+                <summary>从现象读化学式</summary>
+                <p class="equation" aria-label="二氧化碳加氢氧化钙生成碳酸钙沉淀和水">CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O</p>
+                <fieldset id="symbolCheck"><legend>哪一项对应液体中的新固体？</legend>
+                  <label><input type="radio" name="symbol" value="co2"> CO₂</label>
+                  <label><input type="radio" name="symbol" value="caco3"> CaCO₃↓</label>
+                  <label><input type="radio" name="symbol" value="h2o"> H₂O</label>
+                </fieldset>
+                <p id="symbolFeedback" role="status"></p>
+              </details>
+              <button class="text-action" type="button" data-go="transfer">继续做新题 →</button>
+            </div>
+            <details id="revisions" hidden><summary>历次修订</summary><ol id="revisionList"></ol></details>
+          </section>
+
+          <section id="transfer" data-panel hidden>
+            <h2 tabindex="-1">给铁钉生锈设计一组对照</h2>
+            <p>雨后的自行车链条更容易生锈。用两枚相同的铁钉做比较，两组的空气接触方式和温度相同。</p>
+            <form id="transferForm">
+              <label>你要改变哪个条件？<textarea maxlength="280" required id="variable" placeholder="A 组……，B 组……"></textarea></label>
+              <label>你会在什么时点记录什么？<textarea maxlength="280" required id="metric" placeholder="我会在……比较两组的……"></textarea></label>
+              <button class="primary" type="submit" id="commitTransfer">提交迁移答案</button>
+            </form>
+            <div class="reference" id="transferAnswer" hidden>
+              <h3>对照检查点</h3>
+              <ul><li>两组只改变干燥或潮湿的条件。</li><li>在相同时间点记录有无锈迹，也可以比较锈迹范围。</li></ul>
+              <button type="button" class="text-action" data-workspace="journal">查看实验记录 →</button>
+            </div>
+          </section>
+        </article>
+      </div>
+    </section>
+
+    <section id="journalView" hidden>
+      <header class="page-head"><div class="crumb">物质的检验</div><h1 id="journalTitle" tabindex="-1">实验记录</h1><p>回到每一轮的画面、预测和实验单，重新看看证据支持什么。</p></header>
+      <div class="journal-card" id="journalList"></div>
+      <section class="journal-card review-card" id="recallCard" hidden>
+        <h2>合上参考，回想证据</h2>
+        <p id="recallRound"></p>
+        <form id="recallForm">
+          <label>用一句话讲清哪项观察支持了什么判断。<textarea id="recallText" required maxlength="400"></textarea></label>
+          <button class="primary" type="submit" id="recallSubmit">写完了，回看证据</button>
+        </form>
+        <div class="reference" id="recallAnswer" hidden></div>
+        <button type="button" class="text-action" id="newRecall" hidden>再练一次</button>
+      </section>
+      <details class="journal-card" id="legacy" hidden><summary>上一版保存的草稿</summary><p id="legacySummary"></p></details>
+    </section>
+  </div>
+</main>

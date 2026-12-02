@@ -1,0 +1,116 @@
+<details id="worldShelfPanel" aria-label="定量加样与工具">
+  <summary>定量加样与工具</summary>
+  <div class="world-tabs" role="group" aria-label="器材与材料">
+    <button type="button" data-shelf="containers">容器</button>
+    <button type="button" data-shelf="materials">材料</button>
+    <button type="button" data-shelf="tools">工具</button>
+  </div>
+  <div id="worldShelf"></div>
+  <div id="worldDose" class="world-form" hidden>
+    <label><span id="worldDoseLabel">用量</span><input type="number" min="0.01" max="200" step="0.01" id="worldQuantity"></label>
+    <button type="button" class="btn primary" id="worldAdd">放入选中容器</button>
+  </div>
+</details>
+<section id="worldTitlePanel" class="world-title" hidden aria-labelledby="worldTitle">
+  <div class="world-row"><h3 id="worldTitle" tabindex="-1"></h3><div class="world-title-tools">
+    <button type="button" id="worldGuideDemo" class="linkbtn">慢放演示</button>
+    <button type="button" class="linkbtn" id="leaveWorldTask">收起实验单</button>
+  </div></div>
+  <details id="worldLessonDetails"><summary>实验步骤与提示</summary>
+  <p id="worldPrompt"></p>
+  <section id="worldGuide" class="bench-procedure" aria-label="跟做步骤">
+    <nav id="worldSteps" aria-label="实验步骤"></nav>
+    <p id="worldStepHint" aria-live="polite"></p>
+    <div class="world-actions">
+      <button type="button" id="worldLocateStep" class="btn">定位本步操作</button>
+      <button type="button" id="worldAddExample" class="btn">加入示例器材</button>
+      <a class="linkbtn" id="worldCompareLink" href="#worldCompare">记条件和结果</a>
+    </div>
+    <p id="worldExampleFeedback" role="status" hidden></p>
+  </section>
+  <details id="worldHint"><summary>再给我一点提示</summary><p id="worldHintText"></p></details>
+  <details id="worldAnswer"><summary>查看参考答案</summary><p id="worldAnswerText"></p></details>
+  </details>
+</section>
+<section id="worldExplorationPlan" hidden aria-labelledby="worldExplorationTitle">
+  <div class="world-row"><h3 id="worldExplorationTitle"></h3><button type="button" class="linkbtn" id="worldDismissExploration">收起提示</button></div>
+  <p id="worldExplorationObservation"></p>
+  <div id="worldExplorationGroups" aria-label="切换对照容器" role="group"></div>
+  <details><summary>看本轮要改的条件</summary><p id="worldExplorationChange"></p></details>
+</section>
+<section id="worldLiveResult" aria-live="polite" aria-label="本次观察" hidden></section>
+<p id="worldStaleResult" class="world-stale" role="status" hidden>这是改动前的结果。重新执行可观察当前台面。</p>
+<section id="worldBenchStep" class="world-bench-step" aria-label="台面操作" hidden>
+  <div class="world-row"><strong id="worldBenchStepTitle"></strong><button id="worldBenchAction" class="btn" type="button"></button></div>
+  <p id="worldBenchStepDetail"></p>
+</section>
+<p id="worldBenchFeedback" class="world-bench-feedback" role="status" hidden></p>
+<p id="demoFailure" class="world-bench-feedback" role="status" hidden></p>
+<section id="worldBenchEvidence" class="world-bench-evidence" aria-label="台面现象" aria-live="polite" hidden></section>
+<p id="worldStorageStatus" role="status" hidden>浏览器暂时无法保存实验。刷新前请另外记下本轮的重要观察。</p>
+<details id="worldHelp" class="bench-help">
+  <summary>我卡住了</summary>
+  <p id="worldHelpLocal" role="status"></p>
+  <form id="worldHelpForm">
+    <label>向大模型追问<input id="worldHelpQuestion" required maxlength="180" placeholder="为什么这只试管没有变化？"></label>
+    <button class="btn" type="submit">发送当前操作和问题</button>
+  </form>
+  <p id="worldHelpReply" aria-live="polite" hidden></p>
+</details>
+<div class="world-history" aria-label="台面操作历史">
+  <button type="button" class="linkbtn" id="worldUndo" disabled>撤销</button>
+  <button type="button" class="linkbtn" id="worldRedo" disabled>重做</button>
+</div>
+<details id="worldOperationPanel" aria-label="实验操作">
+  <summary>实验操作</summary>
+  <strong id="worldTime" class="sr-only">模拟时钟 0</strong>
+  <div class="demo-frames" id="demoFrames" role="group" aria-label="慢放帧" hidden></div>
+  <div class="world-clock" role="group" aria-label="慢放播放">
+    <button type="button" id="worldBack" hidden>上一帧</button>
+    <button type="button" data-time="1">下一帧</button>
+    <button type="button" id="worldPlay" aria-pressed="false">暂停</button>
+  </div>
+  <p id="worldStatus" role="status">选择器材搭台。</p>
+  <div id="worldControls" hidden>
+    <div class="world-row"><strong id="worldActive"></strong><button type="button" class="linkbtn" id="worldRecord">记录当前现象</button></div>
+    <p id="worldTools"></p>
+    <div class="world-actions" id="worldActions"></div>
+    <details id="worldTransfer">
+      <summary>连接或转移到另一只容器</summary>
+      <div class="world-form">
+        <label>接收容器<select id="worldDestination"></select></label>
+        <label>倒取比例<select id="worldFraction"><option value="1">全部液体</option><option value=".5">一半液体</option><option value=".1">十分之一</option></select></label>
+      </div>
+      <div class="world-actions">
+        <button type="button" data-transfer="pour">倒入</button>
+        <button type="button" data-transfer="dropper">用滴管转移</button>
+        <button type="button" data-transfer="filter">过滤后倒入</button>
+        <button type="button" data-transfer="link">接集气瓶</button>
+        <button type="button" data-transfer="bubble">通入接收容器</button>
+      </div>
+    </details>
+    <details id="worldInventory"><summary>查看当前容器的组成</summary><p id="worldContents"></p></details>
+  </div>
+</details>
+<section id="worldNotesPanel" class="world-notes" aria-label="实验记录" hidden>
+  <h3>实验记录</h3>
+  <p id="worldRecordEmpty">选中容器后，可以记录此刻的现象。</p>
+  <ol id="worldEvents"></ol>
+  <form id="worldExplain" hidden>
+    <label>你的解释<textarea id="worldNote" required maxlength="800" rows="3"></textarea></label>
+    <button type="submit" class="btn primary">保存解释并对照</button>
+  </form>
+  <div id="worldReference" class="task-review" hidden></div>
+  <details id="worldCompare" class="bench-comparison">
+    <summary>对照实验记录 <span id="worldRoundCount"></span></summary>
+    <div class="bench-round-actions world-actions">
+      <button type="button" id="worldStartRound" class="btn">记下起始条件</button>
+      <button type="button" id="worldSaveRound" class="btn primary">保存此轮观察</button>
+      <button type="button" id="worldNewRound" class="btn" hidden>按起始条件再做一轮</button>
+    </div>
+    <p id="worldRoundStatus" role="status">操作前记下条件，完成后保存同一时刻的各容器读数。</p>
+    <label class="bench-round-note" id="worldRoundNoteField" hidden>本轮解释<textarea id="worldRoundNote" rows="2" maxlength="800" placeholder="描述你看到的证据，再写出你的判断"></textarea></label>
+    <div id="worldRoundComparison"></div>
+  </details>
+  <details id="worldArchived" hidden><summary>之前的操作题记录</summary><p id="worldArchivedText"></p></details>
+</section>

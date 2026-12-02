@@ -1,0 +1,249 @@
+/* ---------- 试剂卡：分组标题 / 高危角标 --------------------------------------
+   ui-optimize.js 负责贴节点，这里只管它们长什么样。用现有的语义色，
+   不新增颜色变量：危险用琥珀（amber），形态标签仍然只有文字。 */
+
+#substances .card { position: relative; }
+
+/* 分组标题：粘在滚动容器顶部，滚到哪都知道自己在哪一段 */
+#substances .subs-title {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 2px 0 6px;
+  padding: 3px 2px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--ink-3, #64748b);
+  background: var(--panel, #fff);
+  border-bottom: 1px solid var(--rule-2, #e2e8f0);
+}
+
+#substances .subs-title .n {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3, #94a3b8);
+}
+
+/* 第一段标题不要顶到搜索框上：上边距给一点呼吸 */
+#substances .subs-title:first-child { margin-top: 0; }
+
+/* 高危：右上角角标 + 左侧色条，和「固 / 液」的文字标签不同形态。
+   卡片在 ui-shell 里是三列 grid（图 / 文字 / 形态），所以要把右内边距让出来，
+   否则形态标签会钻到角标底下——选择器必须压过 html.ui-shell #substances .card 的简写。 */
+html.ui-shell #substances .card.is-hazard,
+#substances .card.is-hazard { border-color: #f0d3b8; padding-right: 42px; }
+
+#substances .card.is-hazard::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: #d97706;
+}
+
+#substances .card .hz {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 2px 6px 3px;
+  border-radius: 0 9px 0 9px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #fff;
+  background: #b45309;
+}
+
+/* ---------- 容器上的「已反应」标记 -----------------------------------------
+   贴在容器名后面（「试管 已反应」），不是内容清单里的一枚 chip——放下面会被
+   读成「又放了一种物质」。颜色沿用「过程判定」的青色，和危险后果的琥珀、
+   规则结论的蓝色都不撞；pointer-events:none，不挡放试剂、不挡拖拽。 */
+
+.reacted-chip {
+  display: block;
+  width: max-content;
+  margin: 1px auto 0;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid #99f6e4;
+  background: #f0fdfa;
+  color: #0f766e;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 找不到容器名时的兜底位置：贴在容器底部正中 */
+.reacted-chip.floating {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  z-index: 7;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+}
+
+/* ---- 试纸与雾效：让「记录里写的」在画面上真看得见 ---- */
+
+/* 试纸是一小条纸。原来走杯底粉末堆的样式（左右各留 19%、9px 高），
+   颜色染上去也只像一块垫片；换成竖纸条，才认得出是「试纸变色」。 */
+.vessel .solid.paper-solid,
+.holder .hbox .solid.paper-solid {
+  left: 50%;
+  right: auto;
+  width: 10px;
+  height: 22px !important; /* clearFx 会把 height 内联写成 14px（粉末层高度），这里压住它 */
+  margin-left: -5px;
+  bottom: 6px;
+  border-radius: 2px 2px 1px 1px;
+  background-image: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 1px 3px rgba(70, 60, 45, .28);
+}
+
+/* 水雾原尺寸 34×14，在 842×360 的台面上像一粒灰；
+   记录里写的是「内壁出现水雾」，得看得出是一层雾。
+   纯白雾在浅色台面上等于没有，改成带一点灰蓝的雾团并压虚边缘。 */
+.mist {
+  width: 54px;
+  height: 26px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(233, 243, 249, .95) 0%, rgba(206, 226, 238, .6) 58%, transparent 80%) !important;
+  filter: blur(1.5px);
+}
+
+/* ---- 容器本体尺寸：把放大写进布局，不再只靠 transform -------------------
+
+   原来试管 24×88、集气瓶 38×70、烧杯 52×72——在 842×360 的台面上，
+   试管只有三个字宽。上一轮用 transform: scale(1.8) 顶上去，视觉是大了，
+   但布局尺寸没变：点击区、拖拽命中区、标签列宽全是 24px，
+   「看着是杯子、点不到杯子」。
+   各形状的宽高在 SKIN_DEF（构建时 ×1.45，见 build.mjs），由 applySkin 写成
+   inline 的 --hbox-w / --hbox-h；这里只留 holder 的列宽，跟着同一档走。 */
+
+:root { --vessel-w: 84px; --vessel-h: 104px; }
+
+/* 窄屏一档：原来 44×64。形状本身是 inline 像素，不会跟着缩，
+   所以这里只收列宽，容器在窄屏靠下面的 scale 收一档。 */
+@media (max-width: 640px) { :root { --vessel-w: 66px; --vessel-h: 84px; } }
+
+/* 整体缩放：容器、名字、试剂 chips、＋同款 / × 一起放大。
+   系数由 bench-fit.js 按「容器数量 + 台面上沿剩余高度」算出，写在 #scene 上。
+   缩放绕盒底进行，所以百分比锚点（left/top 的 %）不用改：
+   「看到的落点 = 拖下去的位置」在缩放前后都成立。 */
+#holders .holder {
+  transform: translate(-50%, -100%) scale(var(--bench-zoom, 1));
+  transform-origin: 50% 100%;
+}
+
+/* 单容器居中不在这里做：位置属于世界状态（addHolder 把第一只放在正中），
+   样式只管怎么画。早先这里用 :only-child + !important 钉死 left/top，
+   结果拖拽写进去的坐标被样式压住——「能拖」和「居中」只能留一个。
+   缩放仍绕盒底进行，百分比锚点不受影响。 */
+
+/* 主容器路径（pH 试纸、石蕊试纸这类）。这里必须把底版的居中位移写回来：
+   底版是 translate(calc(-50% + var(--vx)))，上一轮直接写 scale(1.6) 把它盖掉了，
+   于是「50%」变成相对世界层（150% 宽），容器整体偏右 74px。
+   顺序 translate → scale：百分比位移按原尺寸算，缩放绕底部中心，两者不打架。
+   1.1 是这一路的基准放大；台面自适应再乘一档，和附加容器同一条曲线。 */
+#vesselCol {
+  transform: translate(calc(-50% + var(--vx, 0px)), var(--vy, 0px))
+    scale(calc(var(--bench-zoom, 1) * 1.1));
+  transform-origin: 50% 100%;
+}
+
+/* 主容器路径没有玻璃皮肤（.skinned），容器本体是透明的：
+   试剂和试纸条看着像悬空。补一层杯壁与杯底，让它读得出是个容器。
+   .bare-bench 那条规则（#vesselCol.bare-bench .vessel）特异性更高，
+   把背景和边框都清零了，所以这里必须同样带上 .bare-bench 才盖得住。 */
+#vesselCol .vessel,
+#vesselCol.bare-bench .vessel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(222, 238, 244, .30) 55%, rgba(203, 226, 235, .46) 100%);
+  border: 1.5px solid rgba(158, 190, 200, .82);
+  border-radius: 5px 5px 13px 13px;
+  box-shadow: inset 0 3px 8px rgba(255, 255, 255, .78), inset 0 -6px 10px rgba(110, 145, 155, .16), 0 2px 6px rgba(60, 80, 90, .12);
+  overflow: hidden;
+}
+
+/* 裸台面那只杯子（没摆容器、只有试纸/试液）原来写死 65×54，
+   与有容器时 76×80 差一整档，同一个杯子换条实验就换尺寸。
+   提到 94×78，视觉与上一轮 scale 后的 104×86 持平，尺寸落回布局。 */
+#vesselCol.bare-bench .vessel {
+  width: 94px;
+  height: 78px;
+}
+
+/* 液体层默认只在皮肤容器里显示（.vessel.skinned .liquid）。
+   主容器加的是自绘杯壁，没有 .skinned 类，液面一直是 display:none——
+   于是「烧杯里有稀盐酸」在画面上只剩一个名字。 */
+#vesselCol .vessel .liquid,
+#vesselCol.bare-bench .vessel .liquid {
+  display: block !important; /* 裸台面那条规则是 !important，这里必须同样压住 */
+}
+
+/* 台面上已经有容器或试剂时，「选取物质，按需添加器材或容器」这类引导语就不必再压在上面：
+   它正浮在装置上方，挡住滴管，也让学生以为还没开始。空台面时才显示。 */
+#scene:has(.holder) #sceneHint,
+#scene:has(.vessel-contents .chip) #sceneHint {
+  display: none;
+}
+
+/* 标签排成一行居中，别再和「已反应」叠在一起 */
+#vesselCol .vessel-contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+}
+
+#vesselCol .vessel-contents .chip {
+  max-width: 100%;
+}
+
+/* 「已反应」原来绝对定位飘在中间，正好压住试剂名 */
+#vesselCol > .reacted-chip,
+#vesselCol .vessel + .reacted-chip {
+  position: static;
+  margin: 4px auto 0;
+  transform: none;
+  display: block;
+  width: fit-content;
+}
+
+/* ===== 结论的寿命：台面改动后，保存按钮上方那句说明 ===== */
+.stale-note{
+  margin: 0 0 10px;
+  padding: 6px 0 6px 10px;
+  border-left: 2px solid var(--flame);
+  color: var(--ink-2);
+  line-height: 1.65;
+}
+
+/* ---------- 学段筛选与计数行 ------------------------------------------------
+   两者都在折叠筛选区**外面**，学生不用先展开就能用。
+   学段按钮沿用 .chip 的既有外观（选中态 .on 已有），这里只补间距；
+   计数行是次要信息，用同一个 --ink-3，不和分组标题里的「液态 33 种」抢注意力。 */
+.level-chips { margin: 2px 0 4px; }
+.subs-count { margin: 0 0 5px; color: var(--ink-3, #64748b); font-size: 11px; line-height: 1.4; }
+
+/* 浅口器皿的文字状态（阶段 28）：表面皿这类浅口皿不画液面条带，
+   状态改成「蒸馏水 · 液膜」一行字。选择器带上 b：当前容器那条
+   .holder.active .hlabel b{color:var(--seal)} 比纯类选择器多一个元素，
+   不写 b 就抢不过它，文字会变成强调色（看起来像第二个标题）。 */
+.holder .hlabel b.hstate {
+  display: block; margin-top: 1px;
+  font-size: 11px; font-weight: 500; line-height: 1.4;
+  letter-spacing: .02em; color: var(--ink-3, #64748b);
+}

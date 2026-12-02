@@ -1,0 +1,241 @@
+/* 竖屏单视图（只注入 chem-lab-mobile.html，桌面产物不含这份规则）
+   --------------------------------------------------------------------------
+   390 宽下三块（取用架 647 + 台面 720 + 观察 276）堆成一条 1817px 的长页，
+   选一次试剂要滑 1300px 才看得到结论。这里把三块改成互斥显示：
+   同一时刻只出现一块，顶部三个锚点变成真正的视图切换。
+
+   为什么不是"锚点跳转 + 平滑滚动"：滚动只是少滑一点，三块仍在同一条页面上，
+   滚到试剂时台面已经出屏，学生看不到"东西放进了哪只容器"。
+
+   宽度阈值取 900 而不是 640：手机横屏约 844，也要按单视图走；
+   桌面（≥900）打开手机版仍退回三栏，不至于变成怪异布局。
+--------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  /* 顶部三个锚点：从「跳转」变成「切换」，当前项高亮 */
+  .lab-jumps a[aria-current="true"] {
+    background: #d1eddf;
+    color: #133b32;
+    font-weight: 700;
+  }
+  .lab-jumps a:active { background: #1f4239; }
+
+  /* 三块互斥：没有 data-mv 时默认台面 */
+  #legacyLab[data-mv="bench"] > #labShelf,
+  #legacyLab[data-mv="bench"] > #labRecord,
+  #legacyLab[data-mv="shelf"] > #labBench,
+  #legacyLab[data-mv="shelf"] > #labRecord,
+  #legacyLab[data-mv="record"] > #labBench,
+  #legacyLab[data-mv="record"] > #labShelf,
+  #legacyLab:not([data-mv]) > #labShelf,
+  #legacyLab:not([data-mv]) > #labRecord {
+    display: none;
+  }
+
+  /* 取用架视图顶部的常驻条：告诉学生「现在往哪只容器里加」，
+     并给一个直接回台面的出口。连续加两三种试剂时不用反复点标签。 */
+  .mv-bar {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #f1f6ee;
+    border-bottom: 1px solid var(--rule);
+    font-size: 13px;
+  }
+  .mv-bar[hidden] { display: none; }
+  .mv-bar .mv-where { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mv-bar .mv-back {
+    flex: none;
+    /* 「回台面」是取用视图唯一出路，40 → 44 补到触屏下限（其余主链路按钮
+       由文件末尾那组 (pointer: coarse) 规则抬到 44，这里不依赖那组媒体特性：
+       常驻条只在窄屏出现，鼠标点 44 高也不碍事）。 */
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #133b32;
+    border-radius: 6px;
+    background: #133b32;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* 执行实验后浮在台面上的出口。执行时台面会先演现象（气泡、变色），
+     2.2 秒后才自动切观察；这块按钮让学生想马上看结论时不用等。
+
+     不浮了：并进底栏、排在「执行实验」右边。原来 fixed 在 bottom:84px，
+     真机实测压住台面最后一行提示约 40px（chip y=716–760、底栏 y=767）。
+     想占 44px 高又不遮东西，只能回到正常流里。 */
+  .mv-jump {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #0c2b24;
+    border-radius: 8px;
+    background: #133b32;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .mv-jump[hidden] { display: none; }
+  .mv-jump:active { background: #0c2b24; }
+
+  /* 8 个动作在 394 宽下被挤成 4+4 两行，光按钮就占 66px，
+     把「执行实验」顶到首屏之外（真机实测：视口 689，文档 826，差 137）。
+     改成单行横向滑动，高度立刻回到 30px 一行。
+
+     overscroll-behavior-x 不能省：小米浏览器在页面左右边缘有「返回上一页」
+     手势，不加这个，滑到最左或最右会被浏览器吞掉手势直接退出页面。
+     滚动条也藏起来——手机上显示滚动条只会让一行按钮看着像没对齐。 */
+  html.ui-shell #benchActions.ui-verbs #actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  html.ui-shell #benchActions.ui-verbs #actions::-webkit-scrollbar { display: none; }
+  html.ui-shell #benchActions.ui-verbs #actions .act { flex: 0 0 auto; }
+
+  /* 场景高度原先由 --scene-h:340px 写死（height 恒等 340-78=262，真机实测 282），
+     跟视口一点关系都没有。真机 394×689 时它独占 41%，把「执行实验」挤出首屏。
+
+     这里改成跟随视口高度：689 时约 179，824 时约 214，1130 时封顶 300。
+     用 svh 而不是 vh——手机上 vh 指的是「地址栏隐藏时」的高度，比实际可用的
+     689 高出一截，按 vh 算会把场景做成正好超出屏幕。svh 是「地址栏显示时」的
+     真实可用高度，不支持的浏览器退回上一行的 vh 版本。
+
+     压矮不影响容器尺寸：bench-fit 的 zoom 兜底是 Math.max(1, ...)，
+     最多缩到 1 倍就停，再小就不缩了。所以容器仍是原尺寸，
+     只是场景这个「取景框」变小，超出的部分靠已有的单指平移去看。
+
+     系数取 30svh 不是 26svh：26 能让文档正好 689 一屏，但单只容器会被
+     zoom 放大到 169 高（单只 1.6 倍），塞进 179 的框里上下只剩 3px，
+     细长的试管直接顶边、底部标签和管身重叠。30svh 给到 207，容器上下各留 18，
+     代价是多 21px 滚动——比顶边好得多。
+
+     系数回到 30svh：为了给 44px 省空间试过 28svh（193），结果 390×844 的台面冒烟
+     直接报「超出上沿 2px（烧杯）」——容器被取景框切到上沿。冒烟允许 1px 误差，
+     2px 就是真的裁掉了。207 时容器上下各留 18，是这套容器尺寸的安全值，
+     再往下压换不来一屏，只会换来裁切。
+
+     再回到 36svh（2026-12-01）：用户实测反馈「只能看见很小的范围」。
+     30svh 是按「首屏一屏装下」算的，代价是取景框只有 207 高，单只容器
+     zoom 1.6 后占掉八成，台面看起来就是一条缝。删掉时间推进控件后
+     这一块省了约 40，把它还给台面：689 时 36svh = 248，容器上下各留 40。
+     首屏因此多滚一点，但「看得见」比「一屏装完」重要。
+
+     阶段 93：乘以 --scene-k（台面档位倍数，底版写 --scene-h 时一起写）。
+     原先这里写死 36svh，--scene-h 完全不参与，于是「摆放设置 → 台面：加高」
+     在手机上按下去只有按钮文字变、台面纹丝不动（真机实测 376×248 → 376×248）。
+     乘上去之后：紧凑 0.833→207、标准 1→248（与上面完全一致，不回归）、
+     加高 1.444→358。加高只多出上下的空地，一屏的**宽度**没变，
+     所以「能站几只容器」不受影响——容量是按宽度算的（view-coords 的 freeHolderSlot）。
+     上限 460 与宽屏那条 clamp 对齐，别让 1130 高的平板把台面拉成一整屏。 */
+  .bench .scene {
+    height: clamp(190px, calc(36vh * var(--scene-k, 1)), 460px);
+    height: clamp(190px, calc(36svh * var(--scene-k, 1)), 460px);
+  }
+
+  /* 光改 height 不够：integration.css 还有几条 min-height 兜底，
+     其中 `:has(#holders > :nth-child(4))` 是 425px——真机实测 #holders
+     只要有 4 个子节点就命中，场景被硬抬到 425，占视口 62%，
+     怎么折叠都装不进一屏（空台面文档 959、可滚 270 就是它造成的）。
+     那条规则本来是给宽屏「四只容器并排」留位置的；窄屏世界层还能单指平移，
+     多出来的部分不必一次铺开，所以窄屏撤掉兜底。
+     `[data-process-active]` 的 340 同理，执行实验后会把刚压下来的场景再顶回去。 */
+  .bench .scene:has(#holders > :nth-child(4)),
+  .bench .scene[data-process-active] {
+    min-height: 0;
+  }
+
+  /* 容器控制区（记录现象 / 连接转移 / 查看组成）默认收起，只留一个开关。
+     这三项在 narrow 下被 ui-shell 排成 flex 两行 47px——真机实测放上试管后
+     文档 782、视口 689，多出的 93px 里这 47 就在其中。
+
+     只隐藏、不搬节点：world-ui 按 id 取 worldRecord / worldTransfer / worldInventory，
+     搬进新容器再放回，少接一处引用就会静默失效。开关由 JS 插入。
+
+     `.world-row` 这条必须写足前缀：ui-shell 里
+     `html.ui-shell #worldOperationPanel.ui-clock .world-row` 是 inline-flex，
+     特异性 (0,1,3,1)，只用 `#worldControls:not(.mv-open) > .world-row` 的
+     (0,1,2,0) 会被它压住——实测 rowDisplay 仍是 flex，另外两个 id 选择器的
+     没竞争所以生效，结果只收起了一半。 */
+  html.ui-shell #worldOperationPanel.ui-clock #worldControls:not(.mv-open) > .world-row,
+  #worldControls:not(.mv-open) > #worldTransfer,
+  #worldControls:not(.mv-open) > #worldInventory { display: none; }
+
+  #worldControls > .mv-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 9px;
+    border: 1px solid rgba(128, 128, 128, .45);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 11.5px;
+    line-height: 1;
+  }
+  #worldControls > .mv-more[hidden] { display: none; }
+}
+
+/* 触屏放大触摸目标
+   --------------------------------------------------------------------------
+   真机 394×689 实测：513 个可点元素里有 38 个小于 44×44，最矮的撤销/重做只有
+   26 高、台面工具条 28、操作 chip 34。手指点 26px 高的按钮很容易点到隔壁。
+
+   判据用 (pointer: coarse) 而不是宽度：云电脑串流里 pointer 是真鼠标（实测
+   pointerCoarse=false），鼠标点 26px 完全够，按宽度放大会让云电脑界面变松散。
+   窄屏 + 触屏两个条件同时成立才放大。
+
+   **只放大高频项，不是全量 38 个。** 全量放大实测把文档从 740 顶到 844、
+   需滚 155（原本 51），一屏彻底没戏。取舍口径：
+   - 放大的：执行实验、操作 chip、推进/连续运行、容器类型/添加容器/
+     画导管、取用器材、撤销/重做/演示/清台——都是每次实验都会点到的；
+   - 不放的：顶栏那三个（68/78/46 宽、35 高）和「台面/取用/观察」
+     （125 宽、37 高）——宽度足够，手指点中的概率本来就高；
+     「摆放设置」折叠层里的台面尺寸/酒精灯/复位/保存（低频，展开才见）；
+     折叠开关「记录与转移」（宽 86，高 26 也点得中）、操作区标题 summary（全宽 352）。
+     真机实测：全放会把文档从 791 顶到 844、可滚 102→155。
+
+   宽度也补：撤销/重做原本 38 宽，只加高不加宽仍然是窄条。
+
+   注意 headless 里这个媒体特性恒为 false（CDP 只能伪造 any-pointer，
+   伪造 pointer 无效），所以这组规则的效果**只能真机验证**。
+--------------------------------------------------------------------------- */
+@media (max-width: 900px) and (pointer: coarse) {
+  /* 台面工具条第一行：容器类型 / 添加容器 / 画导管 / 取用器材。
+     第二行「摆放设置」里那批低频工具不放大，它们是展开才看得到的辅助项。 */
+  #holderType,
+  #activeVessel,
+  #btnAddHolder,
+  #drawTube,
+  #openInstruments { min-height: 44px; }
+
+  /* 操作 chip 与时钟：34 / 38 高 */
+  #actions .act,
+  .world-clock button { min-height: 44px; }
+
+  /* 台面「居中」：28px 圆点，手指点不中就等于没有这个出口。
+     放大到 40，但保持圆角，别让它变成一块挡视线的方块。 */
+  #sceneRecenter { width: 40px; height: 40px; font-size: 16px; }
+
+  /* 底栏保持两行，不要再压。
+     试过给 #runState 加 display:none 换单行，省了 52px——但它是慢放的唯一出口：
+     demo-timeline.js 把「慢放 2/4 · 蒸发出水珠」这套进度和步骤说明全写进 #runState，
+     藏掉之后慢放看起来就是「点了没反应，只剩一个时钟在走」。
+     一条状态行换 52px 不值。 */
+  .foot.run-toolbar .world-history { margin: 0; flex-wrap: nowrap; gap: 6px; }
+  .foot.run-toolbar .bench-quickbar { flex: 0 0 auto; }
+  .foot.run-toolbar button { min-height: 44px; min-width: 44px; flex: 0 0 auto; }
+  .foot.run-toolbar #btnRun { flex: 1 1 auto; }
+
+  /* 顶栏不要再压：试过 `header.top.lab-header { flex-wrap: nowrap }`，
+     结果 logo + 三个按钮 + 三个视图标签全挤进一行，「台面/取用/观察」
+     被压成竖排的两个字（真机截图实测）。标签本来就该独占一行
+     （integration.css 给它 flex-basis:100%），所以这里只把按钮抬到 44，
+     允许它自然折成两行——多出的 16px 比压坏导航划算。 */
+}

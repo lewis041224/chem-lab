@@ -1,0 +1,46 @@
+<section id="benchLearning" class="bench-learning" aria-labelledby="benchLearningTitle">
+  <div class="learning-head"><h3 id="benchLearningTitle">本题实验单</h3><button type="button" id="pickLearningTask" class="btn">从目录选题</button></div>
+  <div id="benchTask" hidden>
+    <p id="taskPrompt"></p>
+    <details id="taskHint"><summary>查看提示</summary><p id="taskHintText"></p></details>
+    <details id="taskReference"><summary>参考做法与答案</summary><p id="taskReferenceSetup"></p><p id="taskReferenceAnswer"></p></details>
+    <label for="taskPrediction">我的预测</label>
+    <textarea id="taskPrediction" rows="2" maxlength="280" placeholder="我预测会看到……"></textarea>
+    <a href="#scene" class="linkbtn task-bench-link">到台面操作</a>
+    <button type="button" class="linkbtn" id="leaveLearningTask">结束本题</button>
+  </div>
+
+  <div id="taskAction" class="task-action" hidden>
+    <label for="taskOperation">本题操作</label>
+    <select id="taskOperation"></select>
+    <a href="#benchLearning" class="linkbtn">查看实验单</a>
+    <div id="taskTimeline" class="task-timeline" role="group" aria-label="溶解模拟时间点" hidden>
+      <button type="button" class="btn" data-task-frame="0">开始</button>
+      <button type="button" class="btn" data-task-frame="1">同一中间时点</button>
+      <button type="button" class="btn" data-task-frame="2">充分等待后</button>
+    </div>
+  </div>
+
+  <div id="taskEvidence" class="task-evidence" hidden>
+    <h3>本题实验单</h3>
+    <p id="taskFeedback" class="task-feedback" role="status"></p>
+    <ol id="taskTrials" class="task-trials"></ol>
+    <button type="button" class="linkbtn" id="undoTaskTrial" disabled>撤回上一次记录</button>
+    <form id="taskAnswer" hidden>
+      <label for="taskNotes">我看到的变化</label>
+      <textarea id="taskNotes" maxlength="360" required rows="3"></textarea>
+      <label for="taskInference">这组证据支持什么？</label>
+      <select id="taskInference" required></select>
+      <button class="btn primary" type="submit">提交实验记录</button>
+    </form>
+    <div id="taskReview" class="task-review" hidden></div>
+    <details id="taskTransfer" hidden>
+      <summary>换个情境练习</summary>
+      <p id="taskTransferPrompt"></p>
+      <label for="taskTransferNote">我的想法</label>
+      <textarea id="taskTransferNote" rows="2" maxlength="360"></textarea>
+      <details><summary>对照检查点</summary><p id="taskTransferReference"></p></details>
+    </details>
+  </div>
+  <details id="priorLesson" hidden><summary>之前的证据课记录</summary><ol></ol></details>
+</section>

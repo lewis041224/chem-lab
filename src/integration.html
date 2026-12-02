@@ -1,0 +1,77 @@
+<header class="top lab-header">
+  <h1 class="lab-brand"><span aria-hidden="true"></span>化学实验台</h1>
+  <span class="mode" id="modePill">离线规则模式</span>
+  <nav class="lab-services" aria-label="实验室导航">
+    <button type="button" class="btn primary" id="labDirectory" aria-controls="drawerCatalog" aria-expanded="false">
+      <span class="directory-icon" aria-hidden="true"></span>实验目录
+    </button>
+    <button type="button" class="btn" id="labExplore" aria-controls="benchExplore" aria-expanded="false">探索实验</button>
+    <details id="labMenu" class="lab-menu">
+      <summary class="btn">更多</summary>
+      <div>
+        <a href="#drawerLibrary" id="labSaved">已保存实验</a>
+        <a href="#drawerOnline" id="labOnline">大模型设置</a>
+      </div>
+    </details>
+  </nav>
+  <nav class="lab-jumps" aria-label="台面区域">
+    <a href="#labBench">台面</a>
+    <a href="#labShelf">取用</a>
+    <a href="#labRecord">观察</a>
+  </nav>
+</header>
+<template id="benchInterface">
+  <div class="shelf-switch" role="group" aria-label="取用物品">
+    <button type="button" id="reagentTab" aria-controls="labReagents" aria-pressed="true">试剂</button>
+    <button type="button" id="instrumentTab" aria-controls="labInstruments" aria-pressed="false">器材</button>
+  </div>
+  <div id="labReagents">
+    <div class="chips quick-cats" id="quickCats" aria-label="常用分类"></div>
+    <details class="bench-disclosure" id="reagentFilters"><summary>按种类或状态筛选</summary></details>
+  </div>
+  <div id="labInstruments" hidden></div>
+  <div class="shelf-footer"></div>
+  <section id="benchExplore" hidden aria-labelledby="exploreTitle">
+    <div class="explore-heading">
+      <h3 id="exploreTitle">探索实验</h3>
+      <button type="button" class="linkbtn" id="closeExplore">收起</button>
+    </div>
+    <form id="exploreForm">
+      <label for="exploreQuestion">你想在台面上试什么？</label>
+      <input id="exploreQuestion" maxlength="180" placeholder="写下问题，或直接从当前器材找点子">
+      <div class="explore-form-actions">
+        <button class="btn primary" type="submit" id="exploreSearch">找对照实验</button>
+        <button class="btn" type="submit" id="exploreAsk">让大模型设计</button>
+      </div>
+    </form>
+    <button type="button" class="linkbtn explore-example" id="exploreExample">试试「搅拌会让盐溶得更快吗？」</button>
+    <p id="exploreFeedback" role="status" hidden></p>
+    <div id="exploreResults" aria-live="polite" hidden></div>
+  </section>
+  <div class="stage-toolbar">
+    <div class="stage-tools">
+      <div class="stage-add"></div>
+      <button class="btn" type="button" id="drawTube" aria-pressed="false" aria-controls="tubeStatus">画导管</button>
+      <button class="btn tube-remove" type="button" id="removeTube" hidden>拆除导管</button>
+      <details class="stage-settings"><summary>摆放设置</summary><div></div></details>
+    </div>
+    <label for="activeVessel" class="stage-focus"><span>加料位置</span><select id="activeVessel"></select></label>
+  </div>
+  <p id="stageLoadStatus" class="stage-load-status" role="status" hidden></p>
+  <p id="tubeStatus" class="stage-load-status" role="status" hidden></p>
+  <details id="tubeList" class="bench-disclosure tube-list" hidden><summary>台面导管 <span></span></summary><ul></ul></details>
+  <details id="benchToolList" class="bench-disclosure tube-list" hidden><summary>已放器材 <span></span></summary><ul></ul></details>
+  <div class="stage-empty" id="stageEmpty" hidden>
+    <img alt="" width="56" height="56" draggable="false">
+    <strong>台面是空的</strong>
+    <p class="stage-empty-hint">从右上角「实验目录」挑一个实验，器材和试剂会直接摆好；也可以自己取器材搭一台。</p>
+    <div class="stage-empty-actions">
+      <button class="btn" type="button" id="openInstruments">取用器材</button>
+    </div>
+  </div>
+  <details class="bench-disclosure" id="benchInventory"><summary>查看台面清单</summary></details>
+  <details id="benchActions" class="bench-disclosure"><summary>操作 <span id="benchActionName"></span></summary></details>
+  <details id="benchExtras" class="bench-disclosure"><summary>更多台面工具</summary><div class="bench-extras-buttons"></div></details>
+  <details class="bench-disclosure" id="labHistory"><summary>实验历史 <span id="labHistoryCount"></span></summary></details>
+  <details class="exercise-import"><summary>从习题导入实验</summary></details>
+</template>

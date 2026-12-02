@@ -1,0 +1,507 @@
+/* ui-shell.css —— 与 ui-shell.js 配套的呈现层。
+
+   只调「密度」和「层级」，不改配色体系：所有颜色都取现有变量，
+   避免出现第三套视觉语言。全部规则以 html.ui-shell 开头，
+   去掉这个 class 即回到原样，便于回滚与对照。 */
+
+/* 常驻预留滚动条槽位：页面从「三千像素」压成「一屏」之后，
+   任何内容增减都会让滚动条出现/消失，而滚动条宽度会计入台面的
+   camera 快照（panView.w / panWorld.w），导致「打开实验单后台面原样」
+   这类断言因为 15px 抖动而失败。stable 让槽位恒定，视觉上也更安静。 */
+html.ui-shell { scrollbar-gutter: stable; }
+
+/* ---------- 1. 主视口：三栏收紧 ---------- */
+/* 列宽只在「够宽」时才重排。原布局在 860px 以下就变单栏，
+   这里若无条件写死三列，窄屏会被压成三根竖条——媒体查询必须跟着断点走。 */
+html.ui-shell #legacyLab {
+  gap: 12px;
+  padding: 12px 16px 16px;
+}
+
+/* 台面尺寸保持原样：导管的插接位置按台面像素算，
+   把台面拉高会改变瓶口与水槽的相对坐标（「横管插进瓶口」这类几何断言直接失败）。
+   精简只动「哪些东西常驻」，不动「台面多大」。 */
+
+html.ui-shell #legacyLab > .col { border-radius: 8px; }
+
+html.ui-shell #labShelf,
+html.ui-shell #labBench,
+html.ui-shell #labRecord { padding: 0; }
+
+/* 宽屏三栏同屏，锚点导航没有目的地；窄屏保留（台面与取用架分屏） */
+@media (min-width: 861px) {
+  html.ui-shell .lab-jumps { display: none; }
+}
+
+html.ui-shell #labShelf > h2,
+html.ui-shell #labBench > .bench-head,
+html.ui-shell #labRecord > h2 {
+  min-height: 42px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+/* ---------- 2. 取用架：卡片从「名片」变「清单行」 ----------
+   一屏能看见多少种试剂，直接决定找东西要滚几次。
+   原卡片 76px 高（图 40 + 两行文字），压到 46px（图 32 + 两行紧凑）；
+   化学式与颜色仍是第二行，只是字号与行高收紧，不删信息。 */
+html.ui-shell #substances {
+  gap: 5px;
+  padding: 8px;
+}
+
+html.ui-shell #substances .card {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 9px;
+  padding: 6px 9px;
+  min-height: 46px;
+  border-radius: 7px;
+}
+
+html.ui-shell #substances .card .swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+}
+
+html.ui-shell #substances .card br { display: none; }
+
+html.ui-shell #substances .card .nm {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 640;
+}
+
+html.ui-shell #substances .card .meta {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1.35;
+  opacity: .72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.ui-shell #substances .card .tag {
+  align-self: center;
+  font-size: 10px;
+  padding: 1px 5px;
+}
+
+html.ui-shell .shelf-search { padding: 8px 8px 4px; }
+html.ui-shell .shelf-footer { padding: 4px 8px 0; gap: 0 12px; }
+html.ui-shell .shelf-footer > * { font-size: 11.5px; }
+
+/* ---------- 3. 台面：动作区一行，画布优先 ---------- */
+html.ui-shell .zone { background: #eef3ea; }
+
+html.ui-shell .zhead { padding: 6px 10px 2px; }
+
+html.ui-shell .ui-stage-toolbar {
+  gap: 6px;
+  padding: 6px 10px;
+  background: transparent;
+  border-bottom: 0;
+}
+
+html.ui-shell .ui-stage-toolbar .linkbtn,
+html.ui-shell .ui-stage-toolbar .btn {
+  font-size: 11.5px;
+  min-height: 28px;
+  padding: 2px 6px;
+}
+
+/* 执行 + 演示 + 清台并成一行：它们都是「对当前台面做一次动作」 */
+html.ui-shell .bench > .run-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px 6px;
+}
+
+html.ui-shell .run-toolbar #runState {
+  flex: 1 1 140px;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  opacity: .85;
+}
+
+html.ui-shell .run-toolbar .bench-quickbar {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+html.ui-shell .run-toolbar .bench-quickbar .btn {
+  min-height: 34px;
+  padding-inline: 12px;
+}
+
+/* ---------- 4. 记录栏：现象是主角，其余降权沉底 ----------
+   右栏一共十块内容，眼睛落不到重点。做法不是藏起来（藏起来会让
+   依赖文本的读屏与测试读不到），而是把「结果」放大、把「帮助 / 历史 /
+   来源」统一成 12px 的次级带，只在需要时读。 */
+html.ui-shell #labRecord > h2 { border-bottom: 1px solid var(--rule); }
+
+html.ui-shell #labRecord .result-body { margin: 0 12px; padding: 12px 0 10px; }
+html.ui-shell #labRecord .result-body h3 { font-size: 15.5px; }
+
+html.ui-shell #labRecord :is(#worldHelp, #labHistory, .result-help, .bench-learning) {
+  margin: 0 12px;
+  padding: 8px 0;
+  font-size: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+html.ui-shell #labRecord :is(#worldHelp, #labHistory, .result-help) > summary {
+  font-size: 12px;
+  opacity: .8;
+}
+
+html.ui-shell #labRecord .bench-learning { border-block: 0; border-top: 1px solid var(--rule); }
+
+/* ---------- 5. 资料抽屉 ----------
+   不是模态弹窗：模态会把台面关在门外，用户想在设置里改完就接着做实验，
+   却要先找「关闭」。所以做成右侧抽屉，遮罩不拦点击，点台面即收起。 */
+.ui-library {
+  position: fixed;
+  inset: 0;
+  /* 顶栏是 sticky 且层级不低，抽屉若只到 90 会被它压住标题栏；
+     所以抬到 116（高于目录抽屉原来的 115），并从顶栏下方开始 */
+  z-index: 116;
+  display: flex;
+  justify-content: flex-end;
+  padding: 72px 10px 10px;
+  pointer-events: none;
+}
+
+.ui-library[hidden] { display: none; }
+
+.ui-library-sheet {
+  pointer-events: auto;
+  width: min(720px, 94vw);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: -14px 0 40px rgba(18, 32, 26, .16);
+  overflow: hidden;
+}
+
+.ui-library-head {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+  background: #f7faf5;
+}
+
+.ui-library-head h2 { margin: 0 0 3px; font-size: 15px; }
+.ui-library-head p { margin: 0; font-size: 11px; color: var(--ink-3); max-width: 46ch; line-height: 1.5; }
+.ui-library-head .btn { flex: none; }
+
+/* min-height:0 是让 flex 子项真的能收缩，否则内容一长就把标题栏挤出视口 */
+.ui-library-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 12px 14px; }
+
+/* 展开的抽屉原本自带「fixed 全高浮层」样式（它当年就是右侧抽屉）。
+   装进资料页之后必须回到文档流，否则它会盖住资料页自己的标题栏，
+   变成「抽屉里再飘一个抽屉」。!important 是因为原规则的 ID 选择器权重更高。 */
+.ui-library-body .drawer {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+  margin: 8px 0;
+  padding: 0;
+}
+
+.ui-library-body .drawer[open] {
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  max-height: none !important;
+  display: block !important;
+  z-index: auto !important;
+  box-shadow: none !important;
+}
+
+.ui-library-body .drawer > summary,
+.ui-library-body .drawer[open] > summary {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.ui-library-body .drawer > summary .n { font-size: 11px; opacity: .75; }
+
+.ui-library-body .drawer-body,
+.ui-library-body .curriculum-body {
+  padding: 4px 12px 12px;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.ui-library-body .exercise-import,
+.ui-library-body .lab-safety {
+  margin: 8px 0 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 0;
+}
+
+.ui-library-body .exercise-import > summary,
+.ui-library-body .lab-safety > summary {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.ui-library-body .exercise,
+.ui-library-body .safety { padding: 4px 12px 12px; margin: 0; }
+
+/* ---------- 6. 「更多」菜单：从两个链接变一组入口 ---------- */
+html.ui-shell #labMenu .ui-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 12.5px;
+  color: inherit;
+  cursor: pointer;
+}
+
+html.ui-shell #labMenu .ui-menu-item:hover { background: #eef3ea; }
+
+/* ---------- 7. 窄屏 ---------- */
+@media (max-width: 760px) {
+  html.ui-shell #legacyLab { padding: 8px 8px 12px; gap: 8px; }
+  html.ui-shell #substances .card { min-height: 44px; }
+  /* 窄屏没有并排的余量：抽屉只能整屏，此时它才是模态 */
+  .ui-library { padding: 0; }
+  .ui-library-sheet { width: 100%; border-radius: 0; border: 0; }
+}
+
+/* ---------- 8. 台面动词条：把「能干嘛」摊开 ----------
+   8 个动作原本锁在一个 37px 的折叠标题里，标题只写当前选中的那一个。
+   学生对着器材最想知道的是「现在能做什么」，这一行必须常驻。 */
+html.ui-shell #benchActions.ui-verbs {
+  margin: 10px 12px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* 标题保留成一行细开关：它是「还能不能收起来」的唯一把手，
+   也是 #benchActionName 的宿主（验收按它读当前动作）。
+   上一版把它 display:none，等于把开合能力一起砍了。 */
+html.ui-shell #benchActions.ui-verbs > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+  cursor: pointer;
+  user-select: none;
+}
+html.ui-shell #benchActions.ui-verbs > summary::marker { content: ""; }
+html.ui-shell #benchActions.ui-verbs > summary::before {
+  content: "▾";
+  font-size: 10px;
+  opacity: .7;
+}
+html.ui-shell #benchActions.ui-verbs:not([open]) > summary::before { content: "▸"; }
+
+html.ui-shell #benchActions.ui-verbs #actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+html.ui-shell #benchActions.ui-verbs #actions .act {
+  min-width: 0;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-2);
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 28px;
+  transition: background .15s, border-color .15s, color .15s;
+}
+html.ui-shell #benchActions.ui-verbs #actions .act:hover {
+  border-color: var(--seal);
+  color: var(--seal-dark);
+}
+/* 当前选中的动作实心：同一时刻只有一个动作是「正在施加」的 */
+html.ui-shell #benchActions.ui-verbs #actions .act.go,
+html.ui-shell #benchActions.ui-verbs #actions .act[aria-pressed="true"] {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---------- 9. 时间条：反应要时间才走 ---------- */
+html.ui-shell #worldOperationPanel.ui-clock {
+  margin: 8px 12px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+html.ui-shell #worldOperationPanel.ui-clock > summary { display: none; }
+html.ui-shell #worldOperationPanel.ui-clock .world-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+/* 台面上不出现「时间推进」：这条 .world-clock 只在慢放里是播放器，
+   平时整条收起。必须写在下面那条前面并多带一个条件，否则 id 选择器的
+   那条会把 display:inline-flex 再写回来。 */
+html.ui-shell:not([data-demo-active]) #worldOperationPanel.ui-clock .world-clock { display: none; }
+html.ui-shell #worldOperationPanel.ui-clock .world-clock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  vertical-align: middle;
+}
+html.ui-shell #worldOperationPanel.ui-clock .world-clock button {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-2);
+  background: var(--panel);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+html.ui-shell #worldOperationPanel.ui-clock .world-clock button:hover { border-color: var(--seal); color: var(--seal-dark); }
+html.ui-shell #worldOperationPanel.ui-clock #worldStatus {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+/* ---------- 10. 台面清单：落到最后一行小字 ---------- */
+html.ui-shell #benchInventory {
+  margin: 4px 12px 10px;
+  border: 0;
+  background: transparent;
+}
+html.ui-shell #benchInventory > summary {
+  font-size: 12px;
+  color: var(--ink-3);
+  padding: 2px 0;
+}
+
+/* ---------- 11. 观察记录：先给我看，再让我信 ----------
+   原顺序「结论 → 标签 → 依据 → 来源 → 必须核对 → 图」是先自证可信；
+   学生的顺序是先看见变化，再读一句话。只调顺序与权重，一字不改。 */
+html.ui-shell #result .ui-record {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+html.ui-shell #result .ui-record > * { order: 5; }
+html.ui-shell #result .ui-record > .ui-record-kicker {
+  order: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--ink-3);
+  margin: 0;
+}
+/* 结论：整张卡里唯一该被「读」的一句话 */
+html.ui-shell #result .ui-record > p {
+  order: 1;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  font-weight: 600;
+  color: var(--ink);
+}
+html.ui-shell #result .ui-record > .tags { order: 2; margin: 0; }
+html.ui-shell #result .ui-record > figure { order: 3; margin: 2px 0 0; }
+
+/* 依据 / 来源 / 必须核对：退成脚注。它们回答「凭什么信」，
+   是读完结论之后才需要的第二层信息。 */
+html.ui-shell #result .ui-record > .field {
+  order: 4;
+  margin: 0;
+  padding: 6px 9px;
+  border-left: 2px solid var(--rule-2);
+  border-radius: 0 4px 4px 0;
+  background: var(--paper);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+html.ui-shell #result .ui-record > .field .lab {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+  opacity: .85;
+}
+html.ui-shell #result .ui-record > .field.warn {
+  background: #FFF8ED;
+  border-left-color: #F59E0B;
+  color: #92400E;
+}
+
+/* ---------- 12. 我的实验：保存的去处要常年可见 ---------- */
+html.ui-shell .ui-saved-entry {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* 「当前容器」的一组操作（记录现象 / 连接转移 / 查看组成）原本竖着占四行，
+   把时钟条撑成一块。它们是同一个对象的次要动作，压成一行小字即可。 */
+html.ui-shell #worldOperationPanel.ui-clock #worldControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+html.ui-shell #worldOperationPanel.ui-clock #worldControls > * { margin: 0; }
+html.ui-shell #worldOperationPanel.ui-clock #worldControls p,
+html.ui-shell #worldOperationPanel.ui-clock #worldControls .world-row { font-size: 11.5px; color: var(--ink-3); }
+html.ui-shell #worldOperationPanel.ui-clock #worldControls details > summary {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  padding: 0;
+}
+html.ui-shell #worldOperationPanel.ui-clock #worldControls details > summary::marker { content: ""; }
+html.ui-shell #worldOperationPanel.ui-clock #worldControls details > summary::before { content: "▸ "; }

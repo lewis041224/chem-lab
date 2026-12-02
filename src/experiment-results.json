@@ -1,0 +1,521 @@
+{
+  "recorded": "2026-11-27",
+  "rules": {
+    "R01": {
+      "id": "R01",
+      "title": "水蒸气检验 · 蜡烛燃烧",
+      "level": "规则结论",
+      "observations": [
+        "出现水雾 / 无色液滴",
+        "燃烧 / 发光放热"
+      ],
+      "text": "点燃蜡烛，在火焰上方罩一个干冷烧杯，烧杯内壁出现水雾（无色液滴），说明蜡烛燃烧产物中有水。",
+      "equation": "石蜡 + 氧气 → 二氧化碳 + 水（文字表达式，未配平）",
+      "matches": true
+    },
+    "R02": {
+      "id": "R02",
+      "title": "水蒸气检验 · 无水硫酸铜",
+      "level": "规则结论",
+      "observations": [
+        "白色粉末变蓝"
+      ],
+      "text": "向白色无水硫酸铜粉末滴加蒸馏水，白色粉末变成蓝色（生成五水合硫酸铜晶体），常用于检验水的存在。",
+      "equation": "CuSO₄ + 5H₂O → CuSO₄·5H₂O",
+      "matches": true
+    },
+    "R03": {
+      "id": "R03",
+      "title": "硫酸铜晶体加热失水",
+      "level": "规则结论",
+      "observations": [
+        "固体变白（蓝色褪去）",
+        "出现水雾 / 无色液滴"
+      ],
+      "text": "加热蓝色硫酸铜晶体，蓝色逐渐褪去变为白色粉末，试管口附近出现水雾。",
+      "equation": "CuSO₄·5H₂O —Δ→ CuSO₄ + 5H₂O",
+      "matches": true
+    },
+    "R04": {
+      "id": "R04",
+      "title": "高锰酸钾制氧气",
+      "level": "规则结论",
+      "observations": [
+        "产生无色气泡",
+        "颜色加深 / 状态改变"
+      ],
+      "text": "加热暗紫色高锰酸钾固体，有气体放出，固体颜色逐渐改变。产生的气体能使带火星木条复燃。",
+      "equation": "2KMnO₄ —Δ→ K₂MnO₄ + MnO₂ + O₂↑",
+      "matches": true
+    },
+    "R05": {
+      "id": "R05",
+      "title": "排水法收集氧气",
+      "level": "规则结论",
+      "observations": [
+        "排水集气",
+        "产生无色气泡"
+      ],
+      "text": "组装好装置并加热，导管口有气泡连续均匀冒出后，用排水法把氧气收集到集气瓶中。",
+      "equation": "2KMnO₄ —Δ→ K₂MnO₄ + MnO₂ + O₂↑",
+      "matches": true
+    },
+    "R06": {
+      "id": "R06",
+      "title": "氧气的检验",
+      "level": "规则结论",
+      "observations": [
+        "带火星木条复燃"
+      ],
+      "text": "把带火星的木条伸入盛有氧气的集气瓶中，木条复燃，说明该气体支持燃烧。",
+      "equation": "",
+      "matches": true
+    },
+    "R07": {
+      "id": "R07",
+      "title": "过氧化氢分解制氧气",
+      "level": "规则结论",
+      "observations": [
+        "产生大量气泡"
+      ],
+      "text": "向过氧化氢溶液中加入少量二氧化锰，迅速产生大量气泡，木条复燃说明是氧气。",
+      "equation": "2H₂O₂ —MnO₂→ 2H₂O + O₂↑",
+      "matches": true
+    },
+    "R08": {
+      "id": "R08",
+      "title": "实验室制取二氧化碳",
+      "level": "规则结论",
+      "observations": [
+        "产生无色气泡"
+      ],
+      "text": "大理石与稀盐酸反应，持续产生无色气泡，生成的气体能使澄清石灰水变浑浊。",
+      "equation": "CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑",
+      "matches": true
+    },
+    "R09": {
+      "id": "R09",
+      "title": "二氧化碳的检验",
+      "level": "规则结论",
+      "observations": [
+        "生成白色沉淀 / 变浑浊"
+      ],
+      "text": "把二氧化碳通入澄清石灰水，石灰水变浑浊，生成白色沉淀。",
+      "equation": "CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O",
+      "matches": true
+    },
+    "R10": {
+      "id": "R10",
+      "title": "锌与稀盐酸反应",
+      "level": "规则结论",
+      "observations": [
+        "产生无色气泡"
+      ],
+      "text": "锌粒表面产生无色气泡，锌逐渐溶解，所得气体可燃。",
+      "equation": "Zn + 2HCl → ZnCl₂ + H₂↑",
+      "matches": true
+    },
+    "R11": {
+      "id": "R11",
+      "title": "铁与硫酸铜溶液反应",
+      "level": "规则结论",
+      "observations": [
+        "析出红色固体",
+        "溶液颜色改变"
+      ],
+      "text": "铁粉表面析出红色固体，溶液蓝色逐渐变浅并转为浅绿色。",
+      "equation": "Fe + CuSO₄ → FeSO₄ + Cu",
+      "matches": true
+    },
+    "R12": {
+      "id": "R12",
+      "title": "碱使酚酞变红",
+      "level": "规则结论",
+      "observations": [
+        "溶液变红"
+      ],
+      "text": "向氢氧化钠溶液中滴加酚酞试液，溶液变红。",
+      "equation": "",
+      "matches": true
+    },
+    "R13": {
+      "id": "R13",
+      "title": "酸使石蕊变红",
+      "level": "规则结论",
+      "observations": [
+        "溶液变红"
+      ],
+      "text": "向稀盐酸中滴加紫色石蕊试液，溶液变红。",
+      "equation": "",
+      "matches": true
+    },
+    "R14": {
+      "id": "R14",
+      "title": "碱使石蕊变蓝",
+      "level": "规则结论",
+      "observations": [
+        "溶液变蓝"
+      ],
+      "text": "向氢氧化钠溶液中滴加紫色石蕊试液，溶液变蓝。",
+      "equation": "",
+      "matches": true
+    },
+    "R15": {
+      "id": "R15",
+      "title": "氢气燃烧（示意）",
+      "level": "规则结论",
+      "observations": [
+        "燃烧 / 发光放热",
+        "爆鸣（示意）"
+      ],
+      "text": "纯净氢气在空气中安静燃烧，产生淡蓝色火焰；不纯时点燃可能发出爆鸣。此处仅为示意动画。",
+      "equation": "2H₂ + O₂ —点燃→ 2H₂O",
+      "matches": true
+    },
+    "R16": {
+      "id": "R16",
+      "title": "木炭在氧气中燃烧",
+      "level": "规则结论",
+      "observations": [
+        "发出白光",
+        "放热 / 温度升高"
+      ],
+      "text": "木炭在氧气中燃烧比在空气中更旺，发出白光并放热。",
+      "equation": "C + O₂ —点燃→ CO₂",
+      "matches": true
+    },
+    "R17": {
+      "id": "R17",
+      "title": "硫在氧气中燃烧",
+      "level": "规则结论",
+      "observations": [
+        "燃烧 / 发光放热",
+        "产生有刺激性气味的气体",
+        "放热 / 温度升高"
+      ],
+      "text": "硫在氧气中燃烧发出明亮的蓝紫色火焰，放热，生成有刺激性气味的气体。",
+      "equation": "S + O₂ —点燃→ SO₂",
+      "matches": true
+    },
+    "R18": {
+      "id": "R18",
+      "title": "红磷在氧气中燃烧",
+      "level": "规则结论",
+      "observations": [
+        "产生大量白烟",
+        "燃烧 / 发光放热"
+      ],
+      "text": "红磷燃烧产生大量白烟，放热。",
+      "equation": "4P + 5O₂ —点燃→ 2P₂O₅",
+      "matches": true
+    },
+    "R19": {
+      "id": "R19",
+      "title": "铁丝在氧气中燃烧",
+      "level": "规则结论",
+      "observations": [
+        "火星四射",
+        "生成黑色固体 / 薄膜"
+      ],
+      "text": "细铁丝在氧气中剧烈燃烧，火星四射，生成黑色固体。",
+      "equation": "3Fe + 2O₂ —点燃→ Fe₃O₄",
+      "matches": true
+    },
+    "R20": {
+      "id": "R20",
+      "title": "二氧化碳熄灭蜡烛",
+      "level": "规则结论",
+      "observations": [
+        "火焰熄灭"
+      ],
+      "text": "把二氧化碳倒入放有燃着蜡烛的容器中，火焰熄灭，说明二氧化碳一般不燃烧也不支持燃烧。",
+      "equation": "",
+      "matches": true
+    },
+    "R21": {
+      "id": "R21",
+      "title": "氯化钠溶于水",
+      "level": "规则结论",
+      "observations": [
+        "固体溶解",
+        "无明显变化"
+      ],
+      "text": "氯化钠晶体逐渐溶解，得到无色澄清溶液，无新物质生成。",
+      "equation": "",
+      "matches": true
+    },
+    "R22": {
+      "id": "R22",
+      "title": "铁丝在空气中加热（条件性外观）",
+      "level": "规则结论",
+      "observations": [
+        "生成黑色固体 / 薄膜",
+        "颜色加深 / 状态改变"
+      ],
+      "text": "铁丝在空气中加热，表面颜色变深并可能形成一层深色氧化膜。此为条件性外观，具体表述待与一手资料核对。",
+      "equation": "",
+      "matches": true
+    },
+    "R23": {
+      "id": "R23",
+      "title": "乙醇燃烧",
+      "level": "规则结论",
+      "observations": [
+        "燃烧 / 发光放热",
+        "放热 / 温度升高"
+      ],
+      "text": "点燃乙醇，产生淡蓝色火焰，放出热量，生成二氧化碳和水。",
+      "equation": "C₂H₅OH + 3O₂ —点燃→ 2CO₂ + 3H₂O",
+      "matches": true
+    },
+    "R24": {
+      "id": "R24",
+      "title": "甲烷燃烧",
+      "level": "规则结论",
+      "observations": [
+        "燃烧 / 发光放热",
+        "放热 / 温度升高"
+      ],
+      "text": "甲烷在空气中燃烧，产生淡蓝色火焰，生成二氧化碳和水。",
+      "equation": "CH₄ + 2O₂ —点燃→ CO₂ + 2H₂O",
+      "matches": true
+    },
+    "R25": {
+      "id": "R25",
+      "title": "乙烯使溴水褪色",
+      "level": "规则结论",
+      "observations": [
+        "溶液颜色褪去"
+      ],
+      "text": "把乙烯通入溴水，橙黄色逐渐褪去，说明发生加成反应。",
+      "equation": "CH₂=CH₂ + Br₂ → CH₂BrCH₂Br",
+      "matches": true
+    },
+    "R26": {
+      "id": "R26",
+      "title": "葡萄糖与新制氢氧化铜",
+      "level": "规则结论",
+      "observations": [
+        "析出红色固体",
+        "溶液颜色改变"
+      ],
+      "text": "加热葡萄糖与新制氢氧化铜的混合物，出现砖红色沉淀。",
+      "equation": "—（葡萄糖含醛基，可被弱氧化剂氧化）",
+      "matches": true
+    },
+    "R27": {
+      "id": "R27",
+      "title": "葡萄糖加热分解（脱水碳化）",
+      "level": "规则结论",
+      "observations": [
+        "出现水雾 / 无色液滴",
+        "生成黑色固体 / 薄膜",
+        "颜色加深 / 状态改变",
+        "放热 / 温度升高"
+      ],
+      "text": "加热白色葡萄糖晶体，晶体逐渐熔化变黄，颜色逐渐加深至棕褐色再到黑色，试管内壁出现无色水雾，最终生成黑色疏松的碳柱（类似「黑面包」现象）。",
+      "equation": "C₆H₁₂O₆ —Δ→ 6C + 6H₂O",
+      "matches": true
+    },
+    "R28": {
+      "id": "R28",
+      "title": "氯酸钾制氧气",
+      "level": "规则结论",
+      "observations": [
+        "产生大量气泡",
+        "颜色加深 / 状态改变",
+        "带火星木条复燃"
+      ],
+      "text": "加热白色氯酸钾晶体与少量黑色二氧化锰的混合物，晶体逐渐熔化，迅速产生大量无色气体，产生的气体能使带火星木条复燃。",
+      "equation": "2KClO₃ —MnO₂/Δ→ 2KCl + 3O₂↑",
+      "matches": true
+    },
+    "R29": {
+      "id": "R29",
+      "title": "淀粉水解（稀硫酸催化）",
+      "level": "规则结论",
+      "observations": [
+        "无明显变化"
+      ],
+      "text": "淀粉在稀硫酸催化并加热的条件下水解，生成葡萄糖。这一步在台面上看不出明显变化，要证明生成了葡萄糖，需要另取水解液，先用氢氧化钠中和至碱性，再加入新制氢氧化铜并加热，出现砖红色沉淀。",
+      "equation": "(C₆H₁₀O₅)ₙ + nH₂O —H₂SO₄/Δ→ nC₆H₁₂O₆（检验另做：葡萄糖 + 2Cu(OH)₂ —Δ→ Cu₂O↓ + …）",
+      "matches": true
+    },
+    "R30": {
+      "id": "R30",
+      "title": "乙酸乙酯水解制取醋酸钠（碱性水解）",
+      "level": "规则结论",
+      "observations": [
+        "油层消失（分层消失）"
+      ],
+      "text": "乙酸乙酯与氢氧化钠溶液混合并加热，发生碱性水解（皂化反应）；浮在上层的乙酸乙酯油层逐渐减少、最终消失，果香味消失，得到均一溶液，生成醋酸钠和乙醇。",
+      "equation": "CH₃COOC₂H₅ + NaOH —Δ→ CH₃COONa + C₂H₅OH",
+      "matches": true
+    },
+    "R31": {
+      "id": "R31",
+      "title": "pH 试纸测酸",
+      "level": "规则结论",
+      "observations": [],
+      "text": "把 pH 试纸浸入稀盐酸，试纸显橙红色；与比色卡对照约为 pH 1–2，说明溶液显酸性。",
+      "equation": "",
+      "matches": true
+    },
+    "R32": {
+      "id": "R32",
+      "title": "pH 试纸测碱",
+      "level": "规则结论",
+      "observations": [],
+      "text": "把 pH 试纸浸入氢氧化钠溶液，试纸显蓝绿色；与比色卡对照约为 pH 12–13，说明溶液显碱性。",
+      "equation": "",
+      "matches": true
+    },
+    "R33": {
+      "id": "R33",
+      "title": "石蕊试纸测酸",
+      "level": "规则结论",
+      "observations": [],
+      "text": "把紫色石蕊试纸浸入稀盐酸，试纸变红，说明溶液显酸性。",
+      "equation": "",
+      "matches": true
+    },
+    "R34": {
+      "id": "R34",
+      "title": "石蕊试纸测碱",
+      "level": "规则结论",
+      "observations": [],
+      "text": "把紫色石蕊试纸浸入氢氧化钠溶液，试纸变蓝，说明溶液显碱性。",
+      "equation": "",
+      "matches": true
+    },
+    "R35": {
+      "id": "R35",
+      "title": "酚酞遇酸不变色",
+      "level": "规则结论",
+      "observations": [],
+      "text": "向稀盐酸中滴加酚酞试液，溶液仍为无色，没有明显变化。",
+      "equation": "",
+      "matches": true
+    }
+  },
+  "world": {
+    "filter": {
+      "clock": 35,
+      "observations": [
+        "滤纸：滤纸上有截留物",
+        "蒸发皿：容器里有固体盐晶体",
+        "截留砂 2 g"
+      ]
+    },
+    "oxygen": {
+      "clock": 6,
+      "observations": [
+        "催化组瓶中氧气 3",
+        "对照组瓶中氧气 0.24",
+        "带火星木条复燃。"
+      ]
+    },
+    "carbon": {
+      "clock": 8,
+      "observations": [
+        "集气瓶收集到二氧化碳 3",
+        "石灰水：可见气泡 · 有白色浑浊"
+      ]
+    },
+    "metal": {
+      "clock": 10,
+      "observations": [
+        "铁片：探头接触金属片，指示灯亮。 金属表面出现红棕色附着物",
+        "铜片：探头接触金属片，指示灯亮。 液体清澈"
+      ]
+    },
+    "acid": {
+      "clock": 4,
+      "observations": [
+        "混合前：酸性 · pH 小于 7；碱性 · pH 大于 7",
+        "混合后：近中性 · pH 约为 7"
+      ]
+    },
+    "solution": {
+      "clock": 20,
+      "observations": [
+        "水 27 g，已溶解食盐 3 g，未溶固体 0 g。盐水质量分数 10%。"
+      ]
+    },
+    "electrolysis": {
+      "clock": 10,
+      "observations": [
+        "两侧气体模型读数：氢气 5，氧气 2.5",
+        "相对量比为 2∶1"
+      ]
+    },
+    "combustion": {
+      "clock": 6,
+      "observations": [
+        "敞口组：可见火焰",
+        "盖罩组：火焰熄灭"
+      ]
+    },
+    "co2": {
+      "clock": 3,
+      "observations": [
+        "二氧化碳组：可见气泡 · 有白色浑浊",
+        "氮气组：可见气泡；未见浑浊"
+      ]
+    },
+    "water": {
+      "clock": 4,
+      "observations": [
+        "滴水组：粉末出现蓝色",
+        "干燥组：粉末仍呈初始颜色"
+      ]
+    },
+    "salt": {
+      "clock": 20,
+      "observations": [
+        "同一中间时点，静置组剩盐 2.43 g，搅拌组剩盐 0.9 g",
+        "等待后两组的食盐均已溶解"
+      ]
+    },
+    "rust": {
+      "clock": 12,
+      "observations": [
+        "干组：未见锈迹",
+        "湿组：铁片表面出现锈迹"
+      ]
+    },
+    "parallel": {
+      "clock": 8,
+      "observations": [
+        "A 杯：食盐已溶解 3 g",
+        "B 杯：铁片表面出现锈迹",
+        "同一次推进只让各容器自己的条件生效"
+      ]
+    }
+  },
+  "parallel": {
+    "first": "规则结论\n二氧化碳的检验\n\n把二氧化碳通入澄清石灰水，石灰水变浑浊，生成白色沉淀。\n\n生成白色沉淀 / 变浑浊\n化学方程式 / 文字表达式\nCO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O\n依据\n生成难溶碳酸钙\n来源与核对状态\n通用教材内容 · 待核对\n考点 / 操作提示\n持续通入过量二氧化碳浑浊可能消失，本原型未展开该情形。\n其他容器（各自独立判定，不合并）\n试管 2：酸使石蕊变红 · 溶液变红\n保存这个实验",
+    "observations": [
+      {
+        "name": "试管 1当前\n二氧化碳\n×\n澄清石灰水\n×",
+        "caption": "",
+        "effectChildren": 12,
+        "liquid": "rgb(233, 238, 240)",
+        "scope": [
+          "co2",
+          "limewater"
+        ]
+      },
+      {
+        "name": "试管 2\n稀盐酸\n×\n紫色石蕊试液\n×",
+        "caption": "",
+        "effectChildren": 0,
+        "liquid": "rgb(217, 91, 106)",
+        "scope": [
+          "hcl",
+          "litmus"
+        ]
+      }
+    ]
+  }
+}

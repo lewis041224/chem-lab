@@ -1,0 +1,292 @@
+/* 精简与交互补丁：去废话、缺件提示、常用装置、过程行。
+   与 ui-shell.css 分开是因为后者已到 600 行上限（R5）；
+   这里只放「让界面变安静 / 变好用」的补丁，不含基础布局。 */
+
+/* ---------- 13. 去废话：只留会随实验状态变的东西 ---------- */
+
+/* 台面拖拽提示：空台面时才出现的一行说明，改成台面内浮层，
+   有容器就淡出。它描述的本来是「还没开始」那一刻。 */
+html.ui-shell #sceneHint.ui-stage-hint {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-2);
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity .22s ease, visibility .22s;
+}
+html.ui-shell #sceneHint.ui-hint-off { opacity: 0; visibility: hidden; }
+
+/* 「选择操作」与标题「操作 · 当前动作」说的是同一件事，留一个 */
+html.ui-shell #benchActions .action-heading { display: none; }
+
+/* 空态提示：把按钮再说一遍的那句，以及「未放置专用工具」这种否定播报。
+   用透明度而不是 display:none——它们是状态节点，随时会被改写成有用的话。 */
+html.ui-shell #runState.ui-idle,
+html.ui-shell #worldStatus.ui-idle,
+html.ui-shell #worldTools.ui-idle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 纯占位、不承载功能的块 */
+html.ui-shell .ui-gone { display: none; }
+
+/* 状态播报降权：它在，但不该抢眼 */
+html.ui-shell #worldOperationPanel.ui-clock #worldStatus {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  opacity: .85;
+  margin-top: 4px;
+}
+
+/* 「未放置专用工具」消失后，这一行字要能自然接上，不留空槽 */
+html.ui-shell #worldOperationPanel.ui-clock #worldControls {
+  gap: 2px 12px;
+}
+
+/* ---------- 14. 左栏底部：四样低频入口收成一个 ⋯ ---------- */
+html.ui-shell #uiShelfMore {
+  margin: 6px 0 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+html.ui-shell #uiShelfMore > summary {
+  display: block;
+  padding: 5px 2px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+html.ui-shell #uiShelfMore > summary::-webkit-details-marker { display: none; }
+html.ui-shell #uiShelfMore > summary:hover { color: var(--seal-dark); }
+html.ui-shell #uiShelfMore[open] > summary { color: var(--seal-dark); }
+html.ui-shell #uiShelfMore .shelf-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 0 2px;
+}
+html.ui-shell #uiShelfMore .shelf-footer .btn,
+html.ui-shell #uiShelfMore .shelf-footer .linkbtn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+html.ui-shell #uiShelfMore .shelf-help > summary {
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+html.ui-shell #uiShelfMore #worldShelfPanel { margin-top: 4px; }
+
+/* 空态播报要真的让位：上面那条降权规则的优先级比通用 .ui-idle 高，
+   所以这里补一条同前缀、多一个 class 的，才能压住它。 */
+html.ui-shell #worldOperationPanel.ui-clock #worldStatus.ui-idle {
+  opacity: 0;
+  height: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- 15. 右栏低频块：帮助 / 历史 / 来源收成一个折叠 ---------- */
+html.ui-shell #uiRecordMore {
+  margin: 10px 0 2px;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule-2);
+  background: transparent;
+}
+html.ui-shell #uiRecordMore > summary {
+  display: block;
+  padding: 4px 0;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+html.ui-shell #uiRecordMore > summary::-webkit-details-marker { display: none; }
+html.ui-shell #uiRecordMore > summary:hover { color: var(--seal-dark); }
+html.ui-shell #uiRecordMore[open] > summary { color: var(--seal-dark); }
+html.ui-shell #uiRecordMore > details {
+  margin: 4px 0 0;
+  border-top: 1px dashed var(--rule-2);
+  padding-top: 4px;
+}
+html.ui-shell #uiRecordMore > details > summary {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* 已保存记录里的「过程」一行：它回答「我怎么做的」，比「用了什么」更该被读到 */
+html.ui-shell #libraryList .ui-trace {
+  display: block;
+  margin: 3px 0 0;
+  padding-left: 7px;
+  border-left: 2px solid var(--rule-2);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  font-style: normal;
+}
+
+/* 保存弹窗里的「将一并保存」：一句话，别抢标题的位 */
+html.ui-shell #saveMask .ui-save-trace {
+  margin: 2px 0 8px;
+  padding-left: 7px;
+  border-left: 2px solid var(--seal);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* 保存弹窗里「状态」只显示了 candidate：select 太窄，中文被截掉了。
+   给它足够的宽度，让「待人工核对」露出来——学生看英文 value 没有意义。 */
+html.ui-shell #saveMask #saveExpStatus {
+  min-width: 240px;
+  max-width: 100%;
+}
+html.ui-shell #saveMask .ui-save-trace { margin: 6px 0 10px; }
+
+/* ---------- 16. 缺件动作：标出来，点下去说明原因 ---------- */
+html.ui-shell #actions .act.ui-need {
+  border-style: dashed;
+  border-color: var(--rule-2);
+  color: var(--ink-3);
+  background: transparent;
+  opacity: .72;
+}
+html.ui-shell #actions .act.ui-need:hover {
+  border-color: var(--seal);
+  color: var(--seal-dark);
+  opacity: 1;
+}
+/* 缺件被点：抖一下，说明已经在下面那行写着 */
+html.ui-shell #actions .act.ui-need:active { transform: translateY(1px); }
+
+html.ui-shell #benchActions .ui-verb-tip {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border-left: 2px solid #F59E0B;
+  background: #FFF8ED;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #92400E;
+}
+
+/* ---------- 17. 常用装置：一套件一键摆上台面 ---------- */
+html.ui-shell .ui-rigs {
+  position: relative;
+  display: inline-block;
+}
+html.ui-shell .ui-rigs > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 35px;
+  padding: 0 9px;
+  border: 1px solid var(--rule-2);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+html.ui-shell .ui-rigs > summary::-webkit-details-marker { display: none; }
+html.ui-shell .ui-rigs > summary::after { content: "▾"; font-size: 9px; opacity: .6; }
+html.ui-shell .ui-rigs[open] > summary { border-color: var(--seal); color: var(--seal-dark); }
+
+html.ui-shell .ui-rigs-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  min-width: 240px;
+  padding: 6px;
+  border: 1px solid var(--rule-2);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, .14);
+}
+html.ui-shell .ui-rig {
+  display: block;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+html.ui-shell .ui-rig:hover { background: var(--paper); }
+html.ui-shell .ui-rig b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+html.ui-shell .ui-rig span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* 窄屏保护：台面提示是居中的绝对定位，390 宽时不能让它的胶囊超出台面 */
+html.ui-shell #sceneHint.ui-stage-hint {
+  max-width: calc(100% - 24px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 常用装置菜单在窄屏贴着左边缘展开，别被裁掉 */
+@media (max-width: 860px) {
+  html.ui-shell .ui-rigs-menu { min-width: min(260px, calc(100vw - 32px)); }
+}
+
+/* ---------- 18. 离线兜底说明：先给结论，理由收起来 ---------- */
+html.ui-shell #result .ui-why {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+html.ui-shell #result .ui-why > summary {
+  display: inline-block;
+  padding: 2px 0;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+html.ui-shell #result .ui-why > summary::-webkit-details-marker { display: none; }
+html.ui-shell #result .ui-why > summary::before { content: "▸ "; font-size: 9px; }
+html.ui-shell #result .ui-why[open] > summary::before { content: "▾ "; }
+html.ui-shell #result .ui-why > summary:hover { color: var(--seal-dark); }
+html.ui-shell #result .ui-why > p {
+  margin: 4px 0 0;
+  padding: 6px 9px;
+  border-left: 2px solid var(--rule-2);
+  background: var(--paper);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}

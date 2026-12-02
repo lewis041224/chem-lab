@@ -1,0 +1,16 @@
+{
+  "savedAt": "2026-12-01T22:07:51.768Z",
+  "total": 2,
+  "violations": {
+    "R5-文件超载|patches/bench-scene.js|4ecba0f48643": {
+      "rule": "R5-文件超载",
+      "file": "patches/bench-scene.js",
+      "count": 1
+    },
+    "R5-文件超载|ui-shell.js|83a4fe55303f": {
+      "rule": "R5-文件超载",
+      "file": "ui-shell.js",
+      "count": 1
+    }
+  }
+}

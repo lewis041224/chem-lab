@@ -1,0 +1,178 @@
+/* 台面全屏横屏（配合 bench-fullscreen.js）
+   --------------------------------------------------------------------------
+   目标只有一个：**台面自己能占满一屏**，不靠旋转手机、也不进系统全屏
+   （真机实测：只要调 requestFullscreen，小米浏览器就把屏幕转成横屏，
+   而用户要的恰恰是「里面的桌面变横，手机不转」）。
+
+   竖屏 390×844 实测：取景框 372×248，试管/导管/集气瓶横向排开，挤在一条里；
+   横过来 844×390 时如果不做处理，页面高 540 要滚，取景框只剩 810×190——
+   横屏反而更小，这就是「强行适配」的代价。
+
+   这里不动任何布局骨架，只做两件事：
+   1. `html[data-bench-full]` 时把台面块提到最上层独占视口，其余区块收起；
+   2. 台面块内部改成纵向 flex，取景框吃掉剩余高度（工具栏与执行条仍是固定高）。
+   退出后属性删掉，一切照旧——所以竖屏、桌面都不受影响。
+
+   注意 fix 的层级：这是页面内的覆盖层，浏览器地址栏还在，
+   所以用的是 `position: fixed; inset: 0`（视口高度，不含地址栏），
+   不是 100vh——100vh 会把底栏推到地址栏下面藏起来。
+--------------------------------------------------------------------------- */
+
+/* ---- 1. 独占视口：只留台面 --------------------------------------------- */
+html[data-bench-full],
+html[data-bench-full] body {
+  overflow: hidden;
+  height: 100%;
+  overscroll-behavior: none;
+}
+html[data-bench-full] .lab-header,
+html[data-bench-full] .lab-jumps,
+html[data-bench-full] #labShelf,
+html[data-bench-full] #labRecord,
+html[data-bench-full] .mv-bar,
+html[data-bench-full] .mv-jump {
+  display: none !important;
+}
+
+html[data-bench-full] #legacyLab {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  z-index: 90;
+  background: var(--paper, #f6f4ee);
+}
+
+html[data-bench-full] #labBench {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+/* 台面标题那一条（47px）在横屏里纯占地方：横过来一看就知道这是台面。
+   `#benchExplore` 是台面下方的探索引导条（实测吃掉 100px），同理收起。 */
+html[data-bench-full] #labBench .bench-head,
+html[data-bench-full] #labBench #benchExplore { display: none; }
+
+/* 实验标题/说明面板（实测 70px）与它周围的外边距：横屏 390 高时这 70 + 17
+   的边距就是取景框少掉的那一截。文字退出全屏还在，这里只留台面与操作条。 */
+html[data-bench-full] #labBench #worldTitlePanel { display: none; }
+html[data-bench-full] #labBench > .foot.run-toolbar { margin-top: 0; }
+html[data-bench-full] #labBench #worldOperationPanel { margin-top: 0; }
+
+html[data-bench-full] #labBench .zone {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+
+/* 取景框吃掉所有剩余高度。integration.css 与 mobile-views.css 里的
+   clamp(...svh) / min-height 都是「按竖屏一屏」算的，这里必须全部盖掉，
+   否则横屏 390 高时会被 190~425 的兜底卡住。
+   min-height 留 120：台面底下还挂着「完成这一步」这类可操作面板，
+   面板一出现就把取景框压成 1px（实测过一次 844×1，容器全不见）。 */
+html[data-bench-full] #labBench .scene {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 120px;
+  margin: 0;
+  border-radius: 0;
+}
+
+/* 台面块里还挂着几条**辅助信息**：载入提示、过程说明、证据、反馈。
+   竖屏时它们排在台面下方，横屏 390 高时就是抢取景框的高度——
+   实测 R05 载入后这几条占 139px，取景框被挤到 1px。
+   全屏本来就是「看台面」这一件事，这些信息退出全屏还在，所以在这里收起。
+   不动的：`完成这一步` 面板（要在这儿操作）、试管/器材清单（要在这儿删）。 */
+html[data-bench-full] #labBench .stage-load-status,
+html[data-bench-full] #labBench .bench-disclosure,
+html[data-bench-full] #labBench .world-bench-evidence,
+html[data-bench-full] #labBench .world-bench-feedback {
+  display: none;
+}
+html[data-bench-full] #labBench .foot.run-toolbar {
+  flex: 0 0 auto;
+}
+/* 排布工具栏（试管 / 添加容器 / 常用装置 / 画导管 / 加料位置…）竖屏实测 129px，
+   三行。满屏是「看台面」这一件事：换容器、接管子都退出满屏再做，
+   否则这份工具栏会吃掉 17% 的屏（770 高的屏里 129）。 */
+html[data-bench-full] #labBench .stage-toolbar { display: none; }
+/* 空台面提示按取景框居中，别按固定 43% 落点（横屏时 43% 会偏上）。 */
+html[data-bench-full] #labBench .stage-empty { top: 50%; }
+
+/* ---- 2. 全屏键：与「居中」并排的两颗圆点 -------------------------------- */
+/* 「居中」右移一格让出右上角。竖排会让「居中」落到容器杯口上（杯口常在上沿），
+   而它恰恰是用来把容器找回来的，挡住杯口等于挡在自己要修的东西前面。 */
+#sceneRecenter { right: 40px; }
+@media (pointer: coarse) { #sceneRecenter { right: 52px; } }
+
+#sceneFullscreen {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--rule-2);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  color: var(--ink-2);
+  font: 14px/1 var(--sans);
+  line-height: 1;
+  cursor: pointer;
+}
+#sceneFullscreen[hidden] { display: none; }
+#sceneFullscreen:hover { border-color: var(--seal); color: var(--seal-dark); background: var(--panel); }
+/* 全屏态是唯一出口：对比度拉满，别让它看起来像装饰 */
+html[data-bench-full] #sceneFullscreen {
+  border-color: var(--seal);
+  color: var(--seal-dark);
+  background: var(--panel);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.18);
+}
+@media (pointer: coarse) {
+  #sceneFullscreen { width: 40px; height: 40px; font-size: 18px; }
+}
+
+/* ---- 3. 横屏细节 ----------------------------------------------------------
+   这一条只在**用户自己把手机横过来**时生效（页面不主动转屏，见 js 文件头）。
+   横过来时高度只有 390，工具栏与「本题操作」面板都要收一收。 */
+@media (orientation: landscape) {
+  html[data-bench-full] #labBench .zone { padding: 0; }
+  html[data-bench-full] #labBench .foot.run-toolbar { border-radius: 0; }
+
+  /* 底部操作条：横屏宽度够，别让按钮组换行撑高 */
+  html[data-bench-full] #labBench .foot.run-toolbar { flex-wrap: nowrap; }
+}
+
+/* 「本题操作」面板必须留着（「取用过氧化氢试样」这类按钮就在里面，
+   藏掉等于把下一步锁死），但真机实测它连说明带按钮能占到 240px。
+   满屏态压成「标题一行 + 说明两行（可滚）」，按钮不缩：它是这一步唯一的动作。 */
+html[data-bench-full] #labBench #worldBenchStep { padding: 4px 10px; }
+html[data-bench-full] #labBench #worldBenchStep p {
+  margin: 2px 0 0;
+  font-size: .78rem;
+  line-height: 1.35;
+  max-height: 2.7em;
+  overflow-y: auto;
+}
+html[data-bench-full] #labBench #worldBenchStep .world-row strong { font-size: .86rem; }

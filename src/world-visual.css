@@ -1,0 +1,63 @@
+/* world-visual.css —— AI 推演的画面层。
+   只加三种"库里没有的东西"：沉淀层、放热微光、结果卡示意图。
+   液色 / 液面 / 固体 / 气泡全部复用页面已有的层与动画，不另起一套视觉。 */
+
+.holder .hbox .ai-sedi {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 2px;
+  height: 24%;
+  border-radius: 46% 54% 4px 4px / 19px 13px 0 0;
+  opacity: .88;
+  pointer-events: none;
+  filter: blur(.7px) saturate(1.08);
+  /* 絮状感：三层不同半径的团块叠在一条沉底基线上，比一整块矩形自然 */
+  background-image: radial-gradient(circle at 24% 74%, rgba(255,255,255,.42) 0 9%, transparent 22%),
+    radial-gradient(circle at 66% 64%, rgba(255,255,255,.3) 0 8%, transparent 20%),
+    radial-gradient(circle at 46% 88%, rgba(0,0,0,.14) 0 24%, transparent 42%);
+  animation: ai-sedi-settle .9s ease-out both;
+}
+
+@keyframes ai-sedi-settle {
+  from { height: 0; opacity: 0; }
+  to   { height: 24%; opacity: .88; }
+}
+
+/* 放热：用外发光而不是改杯身，避免和 3D 皮肤的反光打架 */
+.holder .hbox.ai-heat {
+  animation: ai-heat-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ai-heat-pulse {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 132, 74, 0)); }
+  50%      { filter: drop-shadow(0 0 7px rgba(255, 132, 74, .55)); }
+}
+
+/* 结果卡里的示意图：不与正文抢宽度，图下小字说清"这是示意" */
+#result .ai-figure {
+  position: relative;
+  margin: 10px 0 4px;
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel-2, #fbfbf8);
+}
+
+#result .ai-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#result .ai-figure figcaption {
+  padding: 5px 8px 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted, #64748b);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holder .hbox .ai-sedi,
+  .holder .hbox.ai-heat { animation: none; }
+}
